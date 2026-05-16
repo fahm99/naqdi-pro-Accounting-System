@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - مركز التقارير</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="reports">
+<div id="sidebar-container"></div>
+<header class="topbar">
+<div class="flex items-center gap-4">
+<span class="font-headline-md text-headline-md font-bold text-primary">Naqdi Pro</span>
+</div>
+<div class="flex-1 flex justify-start px-8">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant pr-10 py-2 text-body-md focus:border-primary focus:ring-0" placeholder="بحث عن تقارير..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button class="material-symbols-outlined text-on-surface-variant">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant">language</button>
+<button class="material-symbols-outlined text-on-surface-variant">account_circle</button>
+</div>
+</header>
+<main class="main-content">
+<div class="main-canvas">
+<div class="flex flex-col md:flex-row justify-between items-end gap-6 mb-10">
+<div>
+<nav class="flex items-center gap-2 text-xs text-on-surface-variant mb-2">
+<span>الرئيسية</span>
+<span class="material-symbols-outlined text-[14px]">chevron_left</span>
+<span class="text-primary font-bold">مركز التقارير</span>
+</nav>
+<h1 class="font-headline-lg text-headline-lg text-primary mb-2">التحليلات والتقارير المالية</h1>
+<p class="font-body-md text-on-surface-variant">نظرة شاملة على الأداء المالي للمؤسسة</p>
+</div>
+<div class="flex flex-col gap-3">
+<span class="font-label-lg text-primary">النطاق الزمني</span>
+<div class="flex items-center bg-surface-container-high p-1 border border-outline-variant" id="time-filter">
+<button class="px-6 py-2 font-label-lg bg-primary text-on-primary active">السنة</button>
+<button class="px-6 py-2 font-label-lg hover:bg-surface-container-highest">الربع</button>
+<button class="px-6 py-2 font-label-lg hover:bg-surface-container-highest">الشهر</button>
+<button class="px-6 py-2 font-label-lg hover:bg-surface-container-highest">مخصص</button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-12 gap-6">
+<div class="col-span-12 lg:col-span-8 card p-6 relative overflow-hidden">
+<div class="flex justify-between items-start mb-8">
+<div>
+<h3 class="font-title-lg text-title-lg text-primary">تحليل الأرباح والخسائر</h3>
+<p class="text-xs text-on-surface-variant">مقارنة الإيرادات بالمصاريف التشغيلية</p>
+</div>
+<div class="flex gap-4 text-xs"><div class="flex items-center gap-2"><span class="w-3 h-3 bg-primary"></span>الإيرادات</div><div class="flex items-center gap-2"><span class="w-3 h-3 bg-outline-variant"></span>المصاريف</div></div>
+</div>
+<div class="h-64 flex items-end justify-between gap-2 px-2 relative">
+<div class="absolute inset-x-0 bottom-0 top-0 flex flex-col justify-between opacity-10 pointer-events-none"><div class="border-b border-on-surface"></div><div class="border-b border-on-surface"></div><div class="border-b border-on-surface"></div></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full flex justify-center gap-1 items-end h-full"><div class="w-4 bg-primary" style="height:80%"></div><div class="w-4 bg-outline-variant" style="height:40%"></div></div><span class="mt-4 text-xs text-on-surface-variant">يناير</span></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full flex justify-center gap-1 items-end h-full"><div class="w-4 bg-primary" style="height:95%"></div><div class="w-4 bg-outline-variant" style="height:55%"></div></div><span class="mt-4 text-xs text-on-surface-variant">فبراير</span></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full flex justify-center gap-1 items-end h-full"><div class="w-4 bg-primary" style="height:70%"></div><div class="w-4 bg-outline-variant" style="height:30%"></div></div><span class="mt-4 text-xs text-on-surface-variant">مارس</span></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full flex justify-center gap-1 items-end h-full"><div class="w-4 bg-primary" style="height:100%"></div><div class="w-4 bg-outline-variant" style="height:65%"></div></div><span class="mt-4 text-xs text-on-surface-variant">أبريل</span></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full flex justify-center gap-1 items-end h-full"><div class="w-4 bg-primary" style="height:85%"></div><div class="w-4 bg-outline-variant" style="height:50%"></div></div><span class="mt-4 text-xs text-on-surface-variant">مايو</span></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full flex justify-center gap-1 items-end h-full"><div class="w-4 bg-primary" style="height:90%"></div><div class="w-4 bg-outline-variant" style="height:45%"></div></div><span class="mt-4 text-xs text-on-surface-variant">يونيو</span></div>
+</div>
+</div>
+<div class="col-span-12 md:col-span-6 lg:col-span-4 bg-primary text-on-primary p-8 border border-primary">
+<div class="mb-10"><span class="material-symbols-outlined text-4xl mb-4">account_balance_wallet</span><h3 class="font-headline-md text-headline-md">التزامات الضريبة</h3><p class="opacity-80 text-sm">الربع الثالث 2024</p></div>
+<div class="space-y-4">
+<div class="flex justify-between border-b border-primary-container pb-2"><span class="font-label-lg">VAT</span><span class="font-title-lg">145,200 ر.س</span></div>
+<div class="flex justify-between border-b border-primary-container pb-2"><span class="font-label-lg">الزكاة</span><span class="font-title-lg">82,450 ر.س</span></div>
+<div class="pt-4 flex justify-between items-center"><span class="font-label-lg text-primary-fixed">الموعد: 15 أكتوبر</span><button class="bg-on-primary text-primary px-4 py-2 font-label-lg">عرض التفاصيل</button></div>
+</div>
+</div>
+<div class="col-span-12 md:col-span-6 lg:col-span-4 card flex flex-col">
+<div class="p-6 border-b border-outline-variant flex justify-between"><h3 class="font-title-lg text-title-lg">الميزانية العمومية</h3><span class="material-symbols-outlined text-primary">pie_chart</span></div>
+<div class="flex-1 p-6 space-y-6">
+<div><div class="flex justify-between mb-2"><span class="font-label-lg">الأصول</span><span class="font-bold text-sm">2,450,000 ر.س</span></div><div class="progress-bar"><div class="progress-bar-fill primary" style="width:65%"></div></div></div>
+<div><div class="flex justify-between mb-2"><span class="font-label-lg">الالتزامات</span><span class="font-bold text-sm">840,000 ر.س</span></div><div class="progress-bar"><div class="progress-bar-fill secondary" style="width:35%"></div></div></div>
+<div><div class="flex justify-between mb-2"><span class="font-label-lg">حقوق الملكية</span><span class="font-bold text-sm">1,610,000 ر.س</span></div><div class="progress-bar"><div class="progress-bar-fill" style="width:50%;background:var(--outline)"></div></div></div>
+</div>
+<div class="p-4 bg-surface-container-low mt-auto"><a class="text-primary font-label-lg flex items-center justify-center gap-2 hover:underline" href="#"><span class="material-symbols-outlined text-sm">download</span> تنزيل كامل</a></div>
+</div>
+<div class="col-span-12 md:col-span-12 lg:col-span-8 card overflow-hidden">
+<div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-container-low"><h3 class="font-title-lg text-title-lg">التدفق النقدي</h3><div class="flex items-center gap-2 text-primary font-bold"><span class="w-2 h-2 bg-error animate-pulse"></span><span class="text-xs">مباشر</span></div></div>
+<div class="overflow-x-auto">
+<table class="w-full text-right">
+<thead><tr class="bg-surface-container-high"><th class="p-4 font-label-lg">المعاملة</th><th class="p-4 font-label-lg">التصنيف</th><th class="p-4 font-label-lg">الحالة</th><th class="p-4 font-label-lg text-left">المبلغ</th></tr></thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container"><td class="p-4"><div class="flex items-center gap-3"><div class="w-8 h-8 bg-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-sm">trending_up</span></div><span class="text-sm">توريد مواد خام</span></div></td><td class="p-4 text-sm text-on-surface-variant">مصاريف تشغيلية</td><td class="p-4"><span class="badge badge-neutral">مكتمل</span></td><td class="p-4 text-left font-bold text-error">- 45,000 ر.س</td></tr>
+<tr class="hover:bg-surface-container bg-surface-container-low"><td class="p-4"><div class="flex items-center gap-3"><div class="w-8 h-8 bg-primary-fixed flex items-center justify-center"><span class="material-symbols-outlined text-sm">payments</span></div><span class="text-sm">دفعة عقد برمجيات</span></div></td><td class="p-4 text-sm text-on-surface-variant">إيرادات</td><td class="p-4"><span class="badge badge-info">قيد المعالجة</span></td><td class="p-4 text-left font-bold text-primary">+ 128,500 ر.س</td></tr>
+<tr class="hover:bg-surface-container"><td class="p-4"><div class="flex items-center gap-3"><div class="w-8 h-8 bg-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-sm">trending_up</span></div><span class="text-sm">رواتب سبتمبر</span></div></td><td class="p-4 text-sm text-on-surface-variant">إدارة عامة</td><td class="p-4"><span class="badge badge-neutral">مكتمل</span></td><td class="p-4 text-left font-bold text-error">- 320,000 ر.س</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="mt-12 flex justify-between items-center border-t border-outline-variant pt-8">
+<div class="flex items-center gap-6 text-xs text-on-surface-variant">
+<div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">security</span>AES-256</div>
+<div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">verified_user</span>آخر تدقيق: 12 أغسطس 2024</div>
+</div>
+<div class="flex gap-4">
+<button class="btn-primary flex items-center gap-2"><span class="material-symbols-outlined">print</span> طباعة</button>
+<button class="btn-outline flex items-center gap-2"><span class="material-symbols-outlined">ios_share</span> تصدير PDF</button>
+</div>
+</div>
+</div>
+<footer class="app-footer">
+<div>© 2024 نقدي برو - جميع الحقوق محفوظة</div>
+<div class="flex gap-6">
+<a class="hover:text-primary" href="#">اتفاقية الاستخدام</a>
+<a class="hover:text-primary" href="#">سياسة الخصوصية</a>
+<a class="hover:text-primary" href="#">الدعم الفني</a>
+</div>
+</footer>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.querySelectorAll('#time-filter button').forEach(btn => {
+btn.addEventListener('click', function() {
+document.querySelectorAll('#time-filter button').forEach(b => b.classList.remove('bg-primary', 'text-on-primary'));
+this.classList.add('bg-primary', 'text-on-primary');
+});
+});
+</script>
+</body>
+</html>

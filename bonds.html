@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - إدارة السندات</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "on-surface-variant": "#4d4639", "on-tertiary-fixed": "#191c1d",
+        "surface-container-highest": "#e1e3e4", "error-container": "#ffdad6",
+        "on-primary-fixed": "#261900", "on-error": "#ffffff",
+        "primary-container": "#5d4300", "primary": "#412e00",
+        "primary-fixed-dim": "#e8c175", "surface-container-lowest": "#ffffff",
+        "surface-container": "#edeeef", "on-secondary-fixed": "#261900",
+        "secondary-fixed": "#ffdea3", "on-primary-container": "#d6b167",
+        "primary-fixed": "#ffdea2", "error": "#ba1a1a",
+        "inverse-surface": "#2e3132", "surface-container-low": "#f3f4f5",
+        "tertiary-fixed-dim": "#c5c7c8", "surface-tint": "#775a18",
+        "tertiary-fixed": "#e1e3e4", "secondary-fixed-dim": "#e8c176",
+        "on-primary": "#ffffff", "on-secondary-fixed-variant": "#5c4200",
+        "inverse-on-surface": "#f0f1f2", "surface-container-high": "#e7e8e9",
+        "surface-dim": "#d9dadb", "on-tertiary-fixed-variant": "#444748",
+        "surface": "#f8f9fa", "tertiary": "#2f3233",
+        "container-gold": "#775a19", "on-secondary-container": "#785a19",
+        "on-error-container": "#93000a", "background": "#f8f9fa",
+        "secondary-container": "#fdd587", "tertiary-container": "#454849",
+        "surface-inverse": "#2e3132", "secondary": "#775a19",
+        "on-secondary": "#ffffff", "on-primary-fixed-variant": "#5c4200",
+        "on-tertiary": "#ffffff", "on-background": "#191c1d",
+        "inverse-primary": "#e8c175", "surface-variant": "#e1e3e4",
+        "on-tertiary-container": "#b4b6b7", "outline": "#7f7667",
+        "surface-bright": "#f8f9fa", "outline-variant": "#d1c5b4",
+        "on-surface": "#191c1d"
+      },
+      borderRadius: { DEFAULT: "0px", lg: "0px", xl: "0px", full: "9999px" },
+      fontFamily: {
+        "headline-md": ["Playfair Display"], "body-lg": ["DM Sans"],
+        "label-lg": ["DM Sans"], "title-lg": ["DM Sans"],
+        "display-lg": ["Playfair Display"], "body-md": ["DM Sans"],
+        "headline-lg-mobile": ["Playfair Display"], "label-sm": ["DM Sans"],
+        "headline-lg": ["Playfair Display"]
+      },
+      fontSize: {
+        "headline-md": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+        "label-lg": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+        "title-lg": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+        "display-lg": ["48px", { lineHeight: "60px", letterSpacing: "-0.02em", fontWeight: "700" }],
+        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+        "headline-lg-mobile": ["28px", { lineHeight: "36px", fontWeight: "700" }],
+        "label-sm": ["11px", { lineHeight: "16px", fontWeight: "400" }],
+        "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }]
+      }
+    }
+  }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="bonds">
+<div id="sidebar-container"></div>
+
+<header class="topbar">
+  <div class="flex items-center gap-6">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-primary-fixed-dim flex items-center justify-center text-on-primary-fixed">
+        <span class="material-symbols-outlined">person</span>
+      </div>
+      <div class="text-left">
+        <div class="font-bold text-sm text-on-surface" id="user-name">...</div>
+        <div class="text-[10px] text-on-surface-variant font-bold uppercase" id="user-role">...</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4 border-r border-outline-variant pr-6">
+      <span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">print</span>
+      <span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">download</span>
+      <span class="material-symbols-outlined text-primary cursor-pointer hover:scale-110 transition-transform" style="font-variation-settings:'FILL'1" onclick="showAddBondModal()">add_circle</span>
+    </div>
+  </div>
+  <div class="flex-1 flex items-center justify-start max-w-xl">
+    <div class="relative w-full max-w-md">
+      <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+      <input type="text" class="w-full bg-surface-container-low border border-outline-variant pr-10 pl-4 py-2 text-body-md focus:border-primary-container focus:ring-0 transition-all" placeholder="بحث في السندات..." oninput="filterBonds(this.value)"/>
+    </div>
+  </div>
+</header>
+
+<main class="main-content">
+  <div class="main-canvas">
+    <div class="flex justify-between items-end mb-8">
+      <div>
+        <h1 class="font-headline-lg text-headline-lg text-primary mb-2">إدارة السندات</h1>
+        <p class="text-on-surface-variant font-body-md">سندات القبض والصرف وإدارة الأرصدة المالية</p>
+      </div>
+      <div class="flex gap-4">
+        <button class="btn-primary flex items-center gap-2" onclick="showAddBondModal()">
+          <span class="material-symbols-outlined">post_add</span> إضافة سند
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-4 gap-4 mb-8" id="balance-cards"></div>
+
+    <div class="card overflow-hidden mb-8">
+      <div class="px-6 py-4 border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+        <h3 class="font-bold text-on-surface">السندات المالية</h3>
+        <div class="tab-bar" id="type-tabs">
+          <button class="active" onclick="filterByType('all')">الكل</button>
+          <button onclick="filterByType('قبض')">قبض</button>
+          <button onclick="filterByType('صرف')">صرف</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم السند</th>
+              <th>النوع</th>
+              <th>الطرف</th>
+              <th>المبلغ</th>
+              <th>التاريخ</th>
+              <th>البيان</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="bonds-table-body"></tbody>
+        </table>
+      </div>
+      <div class="px-6 py-4 border-t border-outline-variant flex justify-between items-center bg-surface-container-low">
+        <div class="text-sm font-bold text-on-surface-variant" id="table-info"></div>
+        <div id="pagination"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-6 mb-8">
+      <div class="card p-6">
+        <h3 class="font-bold text-on-surface mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-container-gold">pie_chart</span>
+          توزيع المصروفات
+        </h3>
+        <div class="space-y-3" id="expense-chart"></div>
+      </div>
+      <div class="card p-6">
+        <h3 class="font-bold text-on-surface mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-container-gold">trending_up</span>
+          التوصية المالية
+        </h3>
+        <div class="bg-surface-container-low p-4 mb-3 border-r-4" style="border-color:var(--container-gold);">
+          <div class="flex items-center gap-2 text-primary mb-2">
+            <span class="material-symbols-outlined">lightbulb</span>
+            <span class="font-bold text-sm">توصية السيولة</span>
+          </div>
+          <p class="text-sm text-on-surface-variant">يوصى بتحويل 50,000 ر.س من الصندوق إلى الحساب البنكي لتحسين العائد على الفوائض النقدية.</p>
+        </div>
+        <div class="bg-surface-container-low p-4 mb-3 border-r-4" style="border-color:var(--secondary);">
+          <div class="flex items-center gap-2 text-secondary mb-2">
+            <span class="material-symbols-outlined">warning</span>
+            <span class="font-bold text-sm">تنبيه المديونية</span>
+          </div>
+          <p class="text-sm text-on-surface-variant">إجمالي المدفوعات الآجلة يتجاوز 25,000 ر.س. يوصى بتسريع التحصيل لتجنب ضغوط التدفق النقدي.</p>
+        </div>
+        <div class="bg-surface-container-low p-4 border-r-4" style="border-color:var(--primary);">
+          <div class="flex items-center gap-2 text-primary mb-2">
+            <span class="material-symbols-outlined">savings</span>
+            <span class="font-bold text-sm">فرصة استثمارية</span>
+          </div>
+          <p class="text-sm text-on-surface-variant">الرصيد المتاح في البنك (297,900 ر.س) مؤهل للحصول على عائد تمويلي بنسبة 4.5% سنوياً.</p>
+        </div>
+      </div>
+      <div class="card p-6">
+        <h3 class="font-bold text-on-surface mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-container-gold">account_balance</span>
+          ملخص الأرصدة
+        </h3>
+        <div id="balance-summary"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div>© 2024 نقدي برو - جميع الحقوق محفوظة</div>
+    <div class="flex gap-8">
+      <a href="#" class="text-on-surface-variant hover:text-primary transition-colors text-sm font-bold">اتفاقية الاستخدام</a>
+      <a href="#" class="text-on-surface-variant hover:text-primary transition-colors text-sm font-bold">سياسة الخصوصية</a>
+      <a href="#" class="text-on-surface-variant hover:text-primary transition-colors text-sm font-bold">الدعم الفني</a>
+    </div>
+  </footer>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+let currentPage = 1;
+let typeFilter = 'all';
+let searchQuery = '';
+
+function renderBalanceCards() {
+  const accounts = DB.collection('accounts').all();
+  const mainBalance = accounts.reduce((s, a) => s + a.closing, 0);
+  const fund = accounts.find(a => a.name.includes('الصندوق'));
+  const bank = accounts.find(a => a.name.includes('بنك'));
+  const bonds = DB.collection('bonds').all();
+  const totalReceipts = bonds.filter(b => b.type === 'قبض').reduce((s, b) => s + b.amount, 0);
+  const totalPayments = bonds.filter(b => b.type === 'صرف').reduce((s, b) => s + b.amount, 0);
+
+  document.getElementById('balance-cards').innerHTML = UI.stats([
+    { label: 'إجمالي الرصيد', value: mainBalance.toLocaleString('ar-SA') + ' ر.س', icon: 'account_balance', color: 'var(--primary)' },
+    { label: 'رصيد الصندوق', value: (fund ? fund.closing : 0).toLocaleString('ar-SA') + ' ر.س', icon: 'payments', color: 'var(--primary)', bg: 'var(--surface-container)', iconColor: 'var(--container-gold)' },
+    { label: 'رصيد البنك', value: (bank ? bank.closing : 0).toLocaleString('ar-SA') + ' ر.س', icon: 'account_balance_wallet', color: 'var(--primary)' },
+    { label: 'صافي السندات', value: (totalReceipts - totalPayments).toLocaleString('ar-SA') + ' ر.س', icon: 'receipt_long', color: totalReceipts >= totalPayments ? 'var(--primary)' : 'var(--error)' },
+  ]);
+}
+
+function getFilteredBonds() {
+  let data = DB.collection('bonds').all();
+  if (typeFilter !== 'all') data = data.filter(b => b.type === typeFilter);
+  if (searchQuery) data = data.filter(b => b.num.includes(searchQuery) || b.party.includes(searchQuery) || b.desc.includes(searchQuery));
+  return data;
+}
+
+function renderBondsTable(page) {
+  currentPage = page || 1;
+  const bonds = getFilteredBonds();
+  const perPage = 5;
+  const total = bonds.length;
+  const start = (currentPage - 1) * perPage;
+  const end = Math.min(start + perPage, total);
+  const pageData = bonds.slice(start, end);
+  const tbody = document.getElementById('bonds-table-body');
+
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><span class="material-symbols-outlined text-4xl mb-4">receipt_long</span><p>لا توجد سندات</p></div></td></tr>';
+    document.getElementById('table-info').textContent = '0 نتيجة';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  pageData.forEach(b => {
+    html += `<tr class="hover:bg-surface-container-low transition-colors group">
+      <td class="font-bold">${b.num}</td>
+      <td>${UI.statusBadge(b.type)}</td>
+      <td>${b.party}</td>
+      <td class="font-bold">${b.amount.toLocaleString('ar-SA')} ر.س</td>
+      <td>${b.date}</td>
+      <td class="max-w-[200px] truncate text-on-surface-variant" title="${b.desc}">${b.desc}</td>
+      <td>
+        <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button class="p-1 hover:bg-surface-container-high text-on-surface-variant rounded" onclick="viewBond(${b.id})" title="عرض">
+            <span class="material-symbols-outlined text-sm">visibility</span>
+          </button>
+          <button class="p-1 hover:bg-surface-container-high text-on-surface-variant rounded" onclick="editBond(${b.id})" title="تعديل">
+            <span class="material-symbols-outlined text-sm">edit</span>
+          </button>
+          <button class="p-1 hover:bg-error-container text-error rounded" onclick="deleteBond(${b.id})" title="حذف">
+            <span class="material-symbols-outlined text-sm">delete</span>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+  document.getElementById('table-info').textContent = `عرض ${start + 1}-${end} من أصل ${total} سند`;
+  document.getElementById('pagination').innerHTML = UI.pagination(currentPage, total, perPage, 'renderBondsTable');
+}
+
+function filterByType(type) {
+  typeFilter = type;
+  document.querySelectorAll('#type-tabs button').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('#type-tabs button').forEach(btn => {
+    if ((type === 'all' && btn.textContent === 'الكل') || btn.textContent === type) btn.classList.add('active');
+  });
+  renderBondsTable(1);
+}
+
+function filterBonds(value) {
+  searchQuery = value;
+  renderBondsTable(1);
+}
+
+function showAddBondModal() {
+  const body = `
+    ${UI.formField('النوع', '<select id="modal-type" class="w-full"><option value="قبض">قبض</option><option value="صرف">صرف</option></select>')}
+    ${UI.formField('رقم السند', '<input type="text" id="modal-num" class="w-full" placeholder="#RV-XXXX" required/>')}
+    ${UI.formField('الطرف', '<input type="text" id="modal-party" class="w-full" placeholder="الطرف المعني" required/>')}
+    ${UI.formField('المبلغ', '<input type="number" id="modal-amount" class="w-full" placeholder="0.00" step="0.01" required/>')}
+    ${UI.formField('التاريخ', '<input type="date" id="modal-date" class="w-full" value="' + new Date().toISOString().split('T')[0] + '" required/>')}
+    ${UI.formField('البيان', '<textarea id="modal-desc" class="w-full" placeholder="وصف السند" rows="3"></textarea>')}
+  `;
+  UI.modal('إضافة سند جديد', body, () => {
+    const type = document.getElementById('modal-type').value;
+    const num = document.getElementById('modal-num').value.trim();
+    const party = document.getElementById('modal-party').value.trim();
+    const amount = parseFloat(document.getElementById('modal-amount').value);
+    const date = document.getElementById('modal-date').value;
+    const desc = document.getElementById('modal-desc').value.trim();
+    if (!num || !party || !amount || !date) { UI.toast('يرجى تعبئة جميع الحقول المطلوبة', 'error'); return false; }
+    DB.collection('bonds').add({ num, type, party, amount, date, desc });
+    UI.toast('تم إضافة السند بنجاح');
+    renderBalanceCards();
+    renderBondsTable(1);
+  }, 'إضافة', true);
+}
+
+function deleteBond(id) {
+  UI.confirmDelete('هل أنت متأكد من حذف هذا السند؟', () => {
+    DB.collection('bonds').delete(id);
+    UI.toast('تم حذف السند', 'error');
+    renderBalanceCards();
+    renderBondsTable(currentPage);
+  });
+}
+
+function viewBond(id) {
+  const b = DB.collection('bonds').find(id);
+  if (!b) return;
+  const body = `
+    <div class="space-y-3">
+      <div class="flex justify-between py-2 border-b border-outline-variant"><span class="font-bold text-on-surface-variant">رقم السند</span><span>${b.num}</span></div>
+      <div class="flex justify-between py-2 border-b border-outline-variant"><span class="font-bold text-on-surface-variant">النوع</span><span>${UI.statusBadge(b.type)}</span></div>
+      <div class="flex justify-between py-2 border-b border-outline-variant"><span class="font-bold text-on-surface-variant">الطرف</span><span>${b.party}</span></div>
+      <div class="flex justify-between py-2 border-b border-outline-variant"><span class="font-bold text-on-surface-variant">المبلغ</span><span class="font-bold">${b.amount.toLocaleString('ar-SA')} ر.س</span></div>
+      <div class="flex justify-between py-2 border-b border-outline-variant"><span class="font-bold text-on-surface-variant">التاريخ</span><span>${b.date}</span></div>
+      <div class="flex justify-between py-2"><span class="font-bold text-on-surface-variant">البيان</span><span>${b.desc}</span></div>
+    </div>
+  `;
+  UI.modal('تفاصيل السند', body, null, 'إغلاق', false);
+}
+
+function editBond(id) {
+  const b = DB.collection('bonds').find(id);
+  if (!b) return;
+  const body = `
+    ${UI.formField('النوع', '<select id="modal-type" class="w-full"><option value="قبض"' + (b.type === 'قبض' ? ' selected' : '') + '>قبض</option><option value="صرف"' + (b.type === 'صرف' ? ' selected' : '') + '>صرف</option></select>')}
+    ${UI.formField('رقم السند', '<input type="text" id="modal-num" class="w-full" value="' + b.num + '" required/>')}
+    ${UI.formField('الطرف', '<input type="text" id="modal-party" class="w-full" value="' + b.party + '" required/>')}
+    ${UI.formField('المبلغ', '<input type="number" id="modal-amount" class="w-full" value="' + b.amount + '" step="0.01" required/>')}
+    ${UI.formField('التاريخ', '<input type="date" id="modal-date" class="w-full" value="' + b.date + '" required/>')}
+    ${UI.formField('البيان', '<textarea id="modal-desc" class="w-full" rows="3">' + b.desc + '</textarea>')}
+  `;
+  UI.modal('تعديل السند', body, () => {
+    const type = document.getElementById('modal-type').value;
+    const num = document.getElementById('modal-num').value.trim();
+    const party = document.getElementById('modal-party').value.trim();
+    const amount = parseFloat(document.getElementById('modal-amount').value);
+    const date = document.getElementById('modal-date').value;
+    const desc = document.getElementById('modal-desc').value.trim();
+    if (!num || !party || !amount || !date) { UI.toast('يرجى تعبئة جميع الحقول المطلوبة', 'error'); return false; }
+    DB.collection('bonds').update(id, { num, type, party, amount, date, desc });
+    UI.toast('تم تحديث السند بنجاح');
+    renderBalanceCards();
+    renderBondsTable(currentPage);
+  }, 'حفظ التغييرات', true);
+}
+
+function renderExpenseChart() {
+  const expenses = DB.collection('expenses').all();
+  const total = expenses.reduce((s, e) => s + e.amount, 0);
+  const categories = {};
+  expenses.forEach(e => { categories[e.category] = (categories[e.category] || 0) + e.amount; });
+  const colors = ['#5d4300', '#775a19', '#e8c175', '#454849', '#2f3233'];
+  const container = document.getElementById('expense-chart');
+  if (Object.keys(categories).length === 0) {
+    container.innerHTML = '<div class="empty-state py-4"><p class="text-sm">لا توجد بيانات مصروفات</p></div>';
+    return;
+  }
+  let html = '';
+  let ci = 0;
+  for (const [cat, amt] of Object.entries(categories)) {
+    const pct = total > 0 ? (amt / total * 100) : 0;
+    html += `<div>
+      <div class="flex justify-between text-xs font-bold mb-1">
+        <span>${cat}</span>
+        <span>${amt.toLocaleString('ar-SA')} ر.س (${pct.toFixed(1)}%)</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-bar-fill primary" style="width:${pct}%;background:${colors[ci % colors.length]};"></div>
+      </div>
+    </div>`;
+    ci++;
+  }
+  container.innerHTML = html;
+}
+
+function renderBalanceSummary() {
+  const accounts = DB.collection('accounts').all();
+  const container = document.getElementById('balance-summary');
+  if (accounts.length === 0) {
+    container.innerHTML = '<div class="empty-state py-4"><p class="text-sm">لا توجد حسابات</p></div>';
+    return;
+  }
+  let html = '';
+  accounts.slice(0, 5).forEach(a => {
+    const isPositive = a.closing >= 0;
+    html += `<div class="flex justify-between items-center py-3 border-b border-outline-variant last:border-0">
+      <div>
+        <div class="text-sm font-bold">${a.name}</div>
+        <div class="text-xs text-on-surface-variant">${a.code}</div>
+      </div>
+      <div class="font-bold ${isPositive ? 'text-primary' : 'text-error'}">${a.closing.toLocaleString('ar-SA')} ر.س</div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.getCurrentUser() || JSON.parse(localStorage.getItem('np_session'));
+  if (user) { document.getElementById('user-name').textContent = user.name; document.getElementById('user-role').textContent = user.role; }
+  renderBalanceCards();
+  renderBondsTable(1);
+  renderExpenseChart();
+  renderBalanceSummary();
+});
+</script>
+</body>
+</html>

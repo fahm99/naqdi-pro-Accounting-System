@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - المنتجات</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="products">
+<div id="sidebar-container"></div>
+<header class="topbar">
+  <div class="flex items-center gap-4" style="flex-direction:row;">
+    <span class="hamburger material-symbols-outlined" onclick="document.querySelector('.sidebar').classList.toggle('open')" style="cursor:pointer;font-size:28px;">menu</span>
+    <span class="material-symbols-outlined search-toggle" onclick="this.nextElementSibling.classList.toggle('hidden')" style="cursor:pointer;">search</span>
+    <input type="text" placeholder="بحث عن منتج..." class="hidden" style="width:200px;padding:8px 12px;font-size:13px;border:1px solid var(--outline-variant);" id="topbar-search"/>
+  </div>
+  <div class="flex items-center gap-3" style="flex-direction:row;">
+    <button class="btn-ghost" style="padding:8px 16px;display:flex;align-items:center;gap:6px;" onclick="location.href='reports.html'">
+      <span class="material-symbols-outlined" style="font-size:18px;">assessment</span> تقارير
+    </button>
+    <button class="btn-ghost" style="padding:8px 16px;display:flex;align-items:center;gap:6px;" onclick="Auth.logout()">
+      <span class="material-symbols-outlined" style="font-size:18px;">logout</span> خروج
+    </button>
+    <div class="flex items-center gap-2" style="flex-direction:row;">
+      <div style="width:36px;height:36px;background:var(--primary-container);display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined text-white" style="font-size:20px;">person</span>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;" id="user-name-display">---</div>
+        <div style="font-size:10px;color:var(--on-surface-variant);font-weight:700;" id="user-role-display">---</div>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="main-content">
+  <div class="main-canvas">
+    <div class="flex items-center justify-between mb-6" style="flex-direction:row;">
+      <h1 class="text-2xl font-bold" style="font-family:'Playfair Display',serif;">إدارة المنتجات</h1>
+      <button class="btn-primary flex items-center gap-2" onclick="openAddProductModal()"><span class="material-symbols-outlined">inventory_2</span> إضافة منتج</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6" id="products-stats"></div>
+    <div class="card">
+      <div class="flex items-center justify-between p-4 border-b border-outline-variant" style="flex-direction:row;">
+        <h3 style="font-size:16px;font-weight:700;">قائمة المنتجات</h3>
+        <div class="flex gap-2" style="flex-direction:row;">
+          <input type="text" placeholder="بحث..." id="products-search-input" style="padding:8px 12px;font-size:13px;width:180px;" oninput="renderProductsTable()"/>
+          <select id="products-filter-status" style="padding:8px 12px;font-size:13px;" onchange="renderProductsTable()">
+            <option value="">جميع الحالات</option>
+            <option value="متوفر">متوفر</option>
+            <option value="منخفض">منخفض</option>
+            <option value="غير متوفر">غير متوفر</option>
+          </select>
+          <select id="products-filter-category" style="padding:8px 12px;font-size:13px;" onchange="renderProductsTable()">
+            <option value="">جميع الفئات</option>
+          </select>
+          <button class="btn-ghost" style="padding:8px 16px;font-size:12px;" onclick="sortProducts()">
+            <span class="material-symbols-outlined" style="font-size:18px;" id="sort-icon">sort</span>
+          </button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>الاسم</th><th>SKU</th><th>الفئة</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+      </div>
+      <div class="p-4 flex justify-center" id="products-pagination"></div>
+    </div>
+  </div>
+  <footer class="app-footer">
+    <span>© 2024 نقدي برو - نظام الإدارة المالية المتقدمة</span>
+    <span style="font-size:11px;letter-spacing:0.05em;">جميع الحقوق محفوظة</span>
+  </footer>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+var prodPage = 1;
+var prodPerPage = 5;
+var prodSortAsc = true;
+
+function loadProducts() {
+  return DB.collection('products').all();
+}
+
+function getFilteredProducts() {
+  var all = loadProducts();
+  var q = (document.getElementById('products-search-input').value || '').trim().toLowerCase();
+  if (q) {
+    all = all.filter(function(p) { return p.name.toLowerCase().indexOf(q) > -1 || (p.sku || '').toLowerCase().indexOf(q) > -1; });
+  }
+  var statusFilter = document.getElementById('products-filter-status').value;
+  if (statusFilter) {
+    all = all.filter(function(p) { return p.status === statusFilter; });
+  }
+  var catFilter = document.getElementById('products-filter-category').value;
+  if (catFilter) {
+    all = all.filter(function(p) { return p.category === catFilter; });
+  }
+  if (prodSortAsc) {
+    all.sort(function(a, b) { return a.name.localeCompare(b.name, 'ar'); });
+  } else {
+    all.sort(function(a, b) { return b.name.localeCompare(a.name, 'ar'); });
+  }
+  return all;
+}
+
+function sortProducts() {
+  prodSortAsc = !prodSortAsc;
+  document.getElementById('sort-icon').textContent = prodSortAsc ? 'sort' : 'sort_by_alpha';
+  prodPage = 1;
+  renderProductsTable();
+}
+
+function populateCategoryFilter() {
+  var all = loadProducts();
+  var cats = [];
+  all.forEach(function(p) {
+    if (cats.indexOf(p.category) === -1) cats.push(p.category);
+  });
+  var sel = document.getElementById('products-filter-category');
+  cats.forEach(function(c) {
+    var opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    sel.appendChild(opt);
+  });
+}
+
+function renderProductsTable() {
+  var all = getFilteredProducts();
+  var total = all.length;
+  var start = (prodPage - 1) * prodPerPage;
+  var paged = all.slice(start, start + prodPerPage);
+  var html = '';
+  paged.forEach(function(p) {
+    var editBtn = '<button onclick="openEditProductModal(' + p.id + ')" style="background:none;border:none;cursor:pointer;padding:4px;"><span class="material-symbols-outlined" style="font-size:18px;color:var(--primary-container);">edit</span></button>';
+    var delBtn = '<button onclick="confirmDeleteProduct(' + p.id + ')" style="background:none;border:none;cursor:pointer;padding:4px;"><span class="material-symbols-outlined" style="font-size:18px;color:var(--error);">delete</span></button>';
+    html += '<tr><td style="font-weight:700;">' + p.name + '</td><td style="font-family:monospace;font-size:12px;">' + (p.sku || '-') + '</td><td><span class="badge badge-info">' + (p.category || '-') + '</span></td>' +
+      '<td style="font-weight:700;">' + Number(p.price).toLocaleString('ar-SA') + ' ر.س</td>' +
+      '<td>' + (p.qty || 0) + '</td>' +
+      '<td>' + UI.statusBadge(p.status) + '</td>' +
+      '<td><div class="flex gap-1" style="flex-direction:row;">' + editBtn + delBtn + '</div></td></tr>';
+  });
+  if (!html) html = '<tr><td colspan="7"><div class="empty-state">لا توجد منتجات</div></td></tr>';
+  document.getElementById('products-tbody').innerHTML = html;
+  document.getElementById('products-pagination').innerHTML = UI.pagination(prodPage, total, prodPerPage, 'goToProdPage');
+  updateProductsStats();
+}
+
+function goToProdPage(p) { prodPage = p; renderProductsTable(); }
+
+function updateProductsStats() {
+  var all = loadProducts();
+  var low = all.filter(function(p) { return p.status === 'منخفض' || p.qty <= 10; }).length;
+  var active = all.filter(function(p) { return p.status === 'متوفر'; }).length;
+  var invValue = all.reduce(function(s, p) { return s + (Number(p.price) || 0) * (Number(p.qty) || 0); }, 0);
+  document.getElementById('products-stats').innerHTML = UI.stats([
+    { label: 'إجمالي الأصناف', value: all.length, icon: 'inventory_2', color: 'var(--primary)' },
+    { label: 'قرب النفاد', value: low, icon: 'warning', color: 'var(--container-gold)' },
+    { label: 'قيمة المخزون', value: invValue.toLocaleString('ar-SA') + ' ر.س', icon: 'payments', color: 'var(--tertiary)' },
+    { label: 'المنتجات النشطة', value: active, icon: 'check_circle', color: 'var(--container-gold)' },
+  ]);
+}
+
+function openAddProductModal() {
+  var body = UI.formField('اسم المنتج', '<input type="text" id="modal-prod-name" class="w-full" required/>') +
+    UI.formField('SKU (رمز المنتج)', '<input type="text" id="modal-prod-sku" class="w-full"/>') +
+    UI.formField('الفئة', '<input type="text" id="modal-prod-category" class="w-full" placeholder="مثال: إلكترونيات"/>') +
+    UI.formField('السعر', '<input type="number" id="modal-prod-price" class="w-full" value="0" min="0"/>') +
+    UI.formField('الكمية', '<input type="number" id="modal-prod-qty" class="w-full" value="0" min="0"/>') +
+    UI.formField('الحالة', '<select id="modal-prod-status" class="w-full"><option value="متوفر">متوفر</option><option value="منخفض">منخفض</option><option value="غير متوفر">غير متوفر</option></select>');
+  UI.modal('إضافة منتج جديد', body, function() {
+    var name = document.getElementById('modal-prod-name').value.trim();
+    if (!name) { UI.toast('يرجى إدخال اسم المنتج', 'error'); return; }
+    var price = Number(document.getElementById('modal-prod-price').value) || 0;
+    var qty = Number(document.getElementById('modal-prod-qty').value) || 0;
+    var status = document.getElementById('modal-prod-status').value;
+    if (status === 'متوفر' && qty <= 0) status = 'غير متوفر';
+    DB.collection('products').add({
+      name: name,
+      sku: document.getElementById('modal-prod-sku').value.trim(),
+      category: document.getElementById('modal-prod-category').value.trim(),
+      price: price,
+      qty: qty,
+      status: status,
+    });
+    populateCategoryFilter();
+    UI.toast('تم إضافة المنتج بنجاح');
+    renderProductsTable();
+  }, 'إضافة', true);
+}
+
+function openEditProductModal(id) {
+  var p = DB.collection('products').find(id);
+  if (!p) return;
+  var body = UI.formField('اسم المنتج', '<input type="text" id="modal-prod-name" class="w-full" value="' + p.name + '" required/>') +
+    UI.formField('SKU', '<input type="text" id="modal-prod-sku" class="w-full" value="' + (p.sku || '') + '"/>') +
+    UI.formField('الفئة', '<input type="text" id="modal-prod-category" class="w-full" value="' + (p.category || '') + '"/>') +
+    UI.formField('السعر', '<input type="number" id="modal-prod-price" class="w-full" value="' + (p.price || 0) + '" min="0"/>') +
+    UI.formField('الكمية', '<input type="number" id="modal-prod-qty" class="w-full" value="' + (p.qty || 0) + '" min="0"/>') +
+    UI.formField('الحالة', '<select id="modal-prod-status" class="w-full"><option value="متوفر"' + (p.status === 'متوفر' ? ' selected' : '') + '>متوفر</option><option value="منخفض"' + (p.status === 'منخفض' ? ' selected' : '') + '>منخفض</option><option value="غير متوفر"' + (p.status === 'غير متوفر' ? ' selected' : '') + '>غير متوفر</option></select>');
+  UI.modal('تعديل بيانات المنتج', body, function() {
+    var name = document.getElementById('modal-prod-name').value.trim();
+    if (!name) { UI.toast('يرجى إدخال اسم المنتج', 'error'); return; }
+    var price = Number(document.getElementById('modal-prod-price').value) || 0;
+    var qty = Number(document.getElementById('modal-prod-qty').value) || 0;
+    var status = document.getElementById('modal-prod-status').value;
+    if (status === 'متوفر' && qty <= 0) status = 'غير متوفر';
+    DB.collection('products').update(id, {
+      name: name,
+      sku: document.getElementById('modal-prod-sku').value.trim(),
+      category: document.getElementById('modal-prod-category').value.trim(),
+      price: price,
+      qty: qty,
+      status: status,
+    });
+    populateCategoryFilter();
+    UI.toast('تم تحديث المنتج بنجاح');
+    renderProductsTable();
+  }, 'حفظ التغييرات', true);
+}
+
+function confirmDeleteProduct(id) {
+  var p = DB.collection('products').find(id);
+  UI.confirmDelete('هل أنت متأكد من حذف المنتج "' + p.name + '"؟', function() {
+    DB.collection('products').delete(id);
+    populateCategoryFilter();
+    UI.toast('تم حذف المنتج بنجاح');
+    renderProductsTable();
+  });
+}
+
+(function() {
+  var user = Auth.getCurrentUser();
+  if (user) {
+    document.getElementById('user-name-display').textContent = user.name;
+    document.getElementById('user-role-display').textContent = user.role;
+  }
+  populateCategoryFilter();
+  renderProductsTable();
+})();
+</script>
+</body>
+</html>

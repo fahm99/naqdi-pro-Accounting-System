@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - الإعدادات</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="settings">
+<div id="sidebar-container"></div>
+<header class="topbar">
+<div class="flex items-center gap-4">
+<div class="text-left"><div class="font-bold text-sm" id="user-name"></div><div class="text-[10px] text-on-surface-variant font-bold" id="user-role"></div></div>
+</div>
+<div class="flex-1 flex justify-start max-w-xl mr-8">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant pr-10 py-2 text-body-md focus:border-primary focus:ring-0" placeholder="بحث في الإعدادات..." type="text"/>
+</div>
+</div>
+</header>
+<main class="main-content">
+<div class="main-canvas">
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary mb-2">الإعدادات</h1>
+<p class="text-on-surface-variant font-body-md">إعدادات النظام وإدارة الحسابات والصلاحيات</p>
+</div>
+<button class="btn-primary flex items-center gap-2" onclick="saveAllSettings()"><span class="material-symbols-outlined">save</span> حفظ الكل</button>
+</div>
+<div class="grid grid-cols-12 gap-6">
+<div class="col-span-12 lg:col-span-6 card p-6">
+<div class="flex items-center gap-3 mb-6"><span class="material-symbols-outlined text-primary">business</span><h3 class="font-title-lg text-title-lg">معلومات الشركة</h3></div>
+<div class="space-y-4">
+<div><label class="font-label-lg text-on-surface-variant">اسم الشركة</label><input class="w-full border border-outline-variant p-3 text-sm" type="text" value="مؤسسة نقدي برو للمحاسبة" id="company-name"/></div>
+<div class="grid grid-cols-2 gap-4">
+<div><label class="font-label-lg text-on-surface-variant">السجل التجاري</label><input class="w-full border border-outline-variant p-3 text-sm" type="text" value="1010223344" id="cr-number"/></div>
+<div><label class="font-label-lg text-on-surface-variant">الرقم الضريبي</label><input class="w-full border border-outline-variant p-3 text-sm" type="text" value="300012345600003" id="vat-id"/></div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div><label class="font-label-lg text-on-surface-variant">الهاتف</label><input class="w-full border border-outline-variant p-3 text-sm" type="text" value="+966 55 123 4567" id="phone"/></div>
+<div><label class="font-label-lg text-on-surface-variant">البريد الإلكتروني</label><input class="w-full border border-outline-variant p-3 text-sm" type="email" value="info@naqdi.pro" id="email"/></div>
+</div>
+<div><label class="font-label-lg text-on-surface-variant">العنوان</label><input class="w-full border border-outline-variant p-3 text-sm" type="text" value="الرياض - حي المال الأعمال - برج نقدي" id="address"/></div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-6 card p-6">
+<div class="flex items-center gap-3 mb-6"><span class="material-symbols-outlined text-primary">tune</span><h3 class="font-title-lg text-title-lg">إعدادات النظام</h3></div>
+<div class="space-y-4">
+<div class="grid grid-cols-2 gap-4">
+<div><label class="font-label-lg text-on-surface-variant">اللغة</label><select class="w-full border border-outline-variant p-3 text-sm bg-surface" id="lang"><option value="ar">العربية</option><option value="en">English</option></select></div>
+<div><label class="font-label-lg text-on-surface-variant">العملة</label><select class="w-full border border-outline-variant p-3 text-sm bg-surface" id="currency"><option value="SAR">ريال سعودي (SAR)</option><option value="USD">دولار أمريكي (USD)</option></select></div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div><label class="font-label-lg text-on-surface-variant">تنسيق التاريخ</label><select class="w-full border border-outline-variant p-3 text-sm bg-surface" id="date-format"><option>YYYY-MM-DD</option><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option></select></div>
+<div><label class="font-label-lg text-on-surface-variant">بداية السنة المالية</label><select class="w-full border border-outline-variant p-3 text-sm bg-surface" id="fiscal-start"><option>يناير</option><option>يوليو</option></select></div>
+</div>
+<div><label class="font-label-lg text-on-surface-variant">وضع العرض</label><div class="flex gap-4 pt-2">
+<label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="theme" class="text-primary focus:ring-primary" checked/><span>فاتح</span></label>
+<label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="theme" class="text-primary focus:ring-primary"/><span>داكن</span></label>
+</div></div>
+</div>
+</div>
+<div class="col-span-12 card overflow-hidden">
+<div class="p-6 border-b border-outline-variant bg-surface-container flex items-center gap-3"><span class="material-symbols-outlined text-primary">manage_accounts</span><h3 class="font-title-lg text-title-lg">إدارة حسابات المستخدمين</h3></div>
+<div class="overflow-x-auto">
+<table class="w-full text-right">
+<thead><tr class="bg-surface-container-low"><th class="p-4 font-label-lg">اسم المستخدم</th><th class="p-4 font-label-lg">الاسم الكامل</th><th class="p-4 font-label-lg">الدور</th><th class="p-4 font-label-lg">الإجراءات</th></tr></thead>
+<tbody id="user-accounts-body" class="divide-y divide-outline-variant"></tbody>
+</table>
+</div>
+</div>
+<div class="col-span-12 flex gap-4 mt-4">
+<button class="btn-primary flex items-center gap-2" onclick="backupData()"><span class="material-symbols-outlined">backup</span> نسخ احتياطي للبيانات</button>
+<button class="btn-outline flex items-center gap-2" onclick="restoreData()"><span class="material-symbols-outlined">restore</span> استعادة البيانات</button>
+<button class="btn-outline flex items-center gap-2 text-error border-error hover:bg-error-container" onclick="resetData()"><span class="material-symbols-outlined">delete_forever</span> إعادة تعيين النظام</button>
+</div>
+</div>
+<footer class="app-footer">
+<div>© 2024 نقدي برو - جميع الحقوق محفوظة</div>
+<div class="flex gap-6">
+<a class="hover:text-primary" href="#">اتفاقية الاستخدام</a>
+<a class="hover:text-primary" href="#">سياسة الخصوصية</a>
+<a class="hover:text-primary" href="#">الدعم الفني</a>
+</div>
+</footer>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+function loadSettingsPage() {
+const user = Auth.getCurrentUser();
+if (user) {
+document.getElementById('user-name').textContent = user.name;
+document.getElementById('user-role').textContent = user.role;
+}
+const accounts = Auth.getAccounts();
+const tbody = document.getElementById('user-accounts-body');
+tbody.innerHTML = accounts.map(a => `
+<tr class="hover:bg-surface-container-low">
+<td class="p-4 font-bold">${a.username}</td>
+<td class="p-4">${a.name}</td>
+<td class="p-4"><span class="badge badge-info">${a.role}</span></td>
+<td class="p-4">
+<button class="text-primary hover:underline font-bold text-sm ml-4" onclick="changePassword('${a.username}')">تغيير كلمة المرور</button>
+<button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">edit</span></button>
+</td>
+</tr>
+`).join('');
+}
+
+function changePassword(username) {
+UI.modal('تغيير كلمة المرور', `
+<p class="text-sm mb-4">تغيير كلمة المرور للمستخدم: <strong>${username}</strong></p>
+${UI.formField('كلمة المرور الجديدة', '<input type="password" id="new-pass" class="w-full" required/>')}
+${UI.formField('تأكيد كلمة المرور', '<input type="password" id="confirm-pass" class="w-full" required/>')}
+`, () => {
+const pass = document.getElementById('new-pass').value;
+const confirm = document.getElementById('confirm-pass').value;
+if (pass !== confirm) { UI.toast('كلمة المرور غير متطابقة', 'error'); return; }
+const accounts = Auth.getAccounts();
+const idx = accounts.findIndex(a => a.username === username);
+if (idx > -1) { accounts[idx].password = pass; Auth.saveAccounts(accounts); UI.toast('تم تغيير كلمة المرور'); }
+}, 'تغيير');
+}
+
+function saveAllSettings() {
+UI.toast('تم حفظ جميع الإعدادات بنجاح');
+}
+
+function backupData() {
+const data = localStorage.getItem('np_data');
+const auth = localStorage.getItem('np_auth');
+const blob = new Blob([JSON.stringify({ data: JSON.parse(data), auth: JSON.parse(auth) }, null, 2)], { type: 'application/json' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = `naqdi-pro-backup-${new Date().toISOString().split('T')[0]}.json`;
+a.click();
+UI.toast('تم إنشاء النسخة الاحتياطية');
+}
+
+function restoreData() {
+const input = document.createElement('input');
+input.type = 'file';
+input.accept = '.json';
+input.onchange = (e) => {
+const file = e.target.files[0];
+const reader = new FileReader();
+reader.onload = (ev) => {
+try {
+const backup = JSON.parse(ev.target.result);
+if (backup.data) localStorage.setItem('np_data', JSON.stringify(backup.data));
+if (backup.auth) localStorage.setItem('np_auth', JSON.stringify(backup.auth));
+UI.toast('تم استعادة البيانات بنجاح');
+setTimeout(() => location.reload(), 1000);
+} catch { UI.toast('ملف غير صالح', 'error'); }
+};
+reader.readAsText(file);
+};
+input.click();
+}
+
+function resetData() {
+UI.modal('إعادة تعيين النظام', '<p class="text-sm text-error font-bold">سيتم حذف جميع البيانات المخزنة. هل أنت متأكد؟</p>', () => {
+DB.reset();
+Auth.init();
+UI.toast('تم إعادة تعيين النظام');
+setTimeout(() => location.reload(), 1000);
+}, 'تأكيد الحذف');
+}
+
+document.addEventListener('DOMContentLoaded', loadSettingsPage);
+</script>
+</body>
+</html>

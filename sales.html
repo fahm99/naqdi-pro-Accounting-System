@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - إدارة المبيعات</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "on-surface-variant": "#4d4639", "on-tertiary-fixed": "#191c1d",
+        "surface-container-highest": "#e1e3e4", "error-container": "#ffdad6",
+        "on-primary-fixed": "#261900", "on-error": "#ffffff",
+        "primary-container": "#5d4300", "primary": "#412e00",
+        "primary-fixed-dim": "#e8c175", "surface-container-lowest": "#ffffff",
+        "surface-container": "#edeeef", "on-secondary-fixed": "#261900",
+        "secondary-fixed": "#ffdea3", "on-primary-container": "#d6b167",
+        "primary-fixed": "#ffdea2", "error": "#ba1a1a",
+        "inverse-surface": "#2e3132", "surface-container-low": "#f3f4f5",
+        "tertiary-fixed-dim": "#c5c7c8", "surface-tint": "#775a18",
+        "tertiary-fixed": "#e1e3e4", "secondary-fixed-dim": "#e8c176",
+        "on-primary": "#ffffff", "on-secondary-fixed-variant": "#5c4200",
+        "inverse-on-surface": "#f0f1f2", "surface-container-high": "#e7e8e9",
+        "surface-dim": "#d9dadb", "on-tertiary-fixed-variant": "#444748",
+        "surface": "#f8f9fa", "tertiary": "#2f3233",
+        "container-gold": "#775a19", "on-secondary-container": "#785a19",
+        "on-error-container": "#93000a", "background": "#f8f9fa",
+        "secondary-container": "#fdd587", "tertiary-container": "#454849",
+        "surface-inverse": "#2e3132", "secondary": "#775a19",
+        "on-secondary": "#ffffff", "on-primary-fixed-variant": "#5c4200",
+        "on-tertiary": "#ffffff", "on-background": "#191c1d",
+        "inverse-primary": "#e8c175", "surface-variant": "#e1e3e4",
+        "on-tertiary-container": "#b4b6b7", "outline": "#7f7667",
+        "surface-bright": "#f8f9fa", "outline-variant": "#d1c5b4",
+        "on-surface": "#191c1d"
+      },
+      borderRadius: { DEFAULT: "0px", lg: "0px", xl: "0px", full: "9999px" },
+      fontFamily: {
+        "headline-md": ["Playfair Display"], "body-lg": ["DM Sans"],
+        "label-lg": ["DM Sans"], "title-lg": ["DM Sans"],
+        "display-lg": ["Playfair Display"], "body-md": ["DM Sans"],
+        "headline-lg-mobile": ["Playfair Display"], "label-sm": ["DM Sans"],
+        "headline-lg": ["Playfair Display"]
+      },
+      fontSize: {
+        "headline-md": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+        "label-lg": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+        "title-lg": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+        "display-lg": ["48px", { lineHeight: "60px", letterSpacing: "-0.02em", fontWeight: "700" }],
+        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+        "headline-lg-mobile": ["28px", { lineHeight: "36px", fontWeight: "700" }],
+        "label-sm": ["11px", { lineHeight: "16px", fontWeight: "400" }],
+        "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }]
+      }
+    }
+  }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="sales">
+<div id="sidebar-container"></div>
+
+<header class="topbar">
+  <div class="flex items-center gap-6">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-primary-fixed-dim flex items-center justify-center text-on-primary-fixed">
+        <span class="material-symbols-outlined">person</span>
+      </div>
+      <div class="text-left">
+        <div class="font-bold text-sm text-on-surface" id="user-name">...</div>
+        <div class="text-[10px] text-on-surface-variant font-bold uppercase" id="user-role">...</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4 border-r border-outline-variant pr-6">
+      <span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">print</span>
+      <span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">download</span>
+      <span class="material-symbols-outlined text-primary cursor-pointer hover:scale-110 transition-transform" style="font-variation-settings:'FILL'1" onclick="showAddInvoiceModal()">add_circle</span>
+    </div>
+  </div>
+  <div class="flex-1 flex items-center justify-start max-w-xl">
+    <div class="relative w-full max-w-md">
+      <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+      <input type="text" class="w-full bg-surface-container-low border border-outline-variant pr-10 pl-4 py-2 text-body-md focus:border-primary-container focus:ring-0 transition-all" placeholder="بحث في فواتير المبيعات..." oninput="filterSales(this.value)"/>
+    </div>
+  </div>
+</header>
+
+<main class="main-content">
+  <div class="main-canvas">
+    <div class="flex justify-between items-end mb-8">
+      <div>
+        <h1 class="font-headline-lg text-headline-lg text-primary mb-2">إدارة المبيعات</h1>
+        <p class="text-on-surface-variant font-body-md">تتبع فواتير المبيعات وإدارة العمليات التجارية</p>
+      </div>
+      <div class="flex gap-4">
+        <button class="btn-ghost flex items-center gap-2" onclick="showFilterPanel()">
+          <span class="material-symbols-outlined">filter_list</span> تصفية
+        </button>
+        <button class="btn-outline flex items-center gap-2" onclick="exportSales()">
+          <span class="material-symbols-outlined">file_download</span> تصدير
+        </button>
+        <button class="btn-primary flex items-center gap-2" onclick="showAddInvoiceModal()">
+          <span class="material-symbols-outlined">post_add</span> إضافة فاتورة
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-4 gap-4 mb-8" id="stats-container"></div>
+
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الفاتورة</th>
+              <th>التاريخ</th>
+              <th>العميل</th>
+              <th>المبلغ</th>
+              <th>حالة الدفع</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="sales-table-body"></tbody>
+        </table>
+      </div>
+      <div class="px-6 py-4 border-t border-outline-variant flex justify-between items-center bg-surface-container-low">
+        <div class="text-sm font-bold text-on-surface-variant" id="table-info"></div>
+        <div id="pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div>© 2024 نقدي برو - جميع الحقوق محفوظة</div>
+    <div class="flex gap-8">
+      <a href="#" class="text-on-surface-variant hover:text-primary transition-colors text-sm font-bold">اتفاقية الاستخدام</a>
+      <a href="#" class="text-on-surface-variant hover:text-primary transition-colors text-sm font-bold">سياسة الخصوصية</a>
+      <a href="#" class="text-on-surface-variant hover:text-primary transition-colors text-sm font-bold">الدعم الفني</a>
+    </div>
+  </footer>
+</main>
+
+<div id="filter-panel" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="text-lg font-bold">تصفية الفواتير</h3>
+      <button onclick="document.getElementById('filter-panel').classList.remove('open')" style="background:none;border:none;cursor:pointer;">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-2">من تاريخ</label>
+          <input type="date" id="filter-date-from" class="w-full"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-2">إلى تاريخ</label>
+          <input type="date" id="filter-date-to" class="w-full"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-2">العميل</label>
+          <input type="text" id="filter-customer" class="w-full" placeholder="اسم العميل"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-2">حالة الدفع</label>
+          <select id="filter-status" class="w-full">
+            <option value="">الكل</option>
+            <option value="مدفوعة">مدفوعة</option>
+            <option value="مدفوعة جزئياً">مدفوعة جزئياً</option>
+            <option value="غير مدفوعة">غير مدفوعة</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="document.getElementById('filter-panel').classList.remove('open'); resetFilter()">إعادة تعيين</button>
+      <button class="btn-primary" onclick="applyFilter()">تطبيق التصفية</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+let currentPage = 1;
+let currentFilter = {};
+
+function renderStats() {
+  const sales = DB.collection('sales').all();
+  const today = new Date().toISOString().split('T')[0];
+  const thisMonth = today.substring(0, 7);
+  const todaySales = sales.filter(s => s.date === today).reduce((s, i) => s + i.amount, 0);
+  const monthSales = sales.filter(s => s.date.startsWith(thisMonth)).reduce((s, i) => s + i.amount, 0);
+  const pending = sales.filter(s => s.status === 'غير مدفوعة').length;
+  document.getElementById('stats-container').innerHTML = UI.stats([
+    { label: 'مبيعات اليوم', value: todaySales.toLocaleString('ar-SA') + ' ر.س', icon: 'today', color: 'var(--primary)', bg: 'var(--primary-container)', iconColor: 'var(--container-gold)' },
+    { label: 'مبيعات الشهر', value: monthSales.toLocaleString('ar-SA') + ' ر.س', icon: 'date_range', color: 'var(--primary)' },
+    { label: 'إجمالي الفواتير', value: sales.length.toString(), icon: 'receipt', color: 'var(--primary)' },
+    { label: 'غير المدفوعة', value: pending.toString(), icon: 'pending_actions', color: 'var(--error)', bg: '#fee2e2', iconColor: '#991b1b' },
+  ]);
+}
+
+function getFilteredSales() {
+  let sales = DB.collection('sales').all();
+  if (currentFilter.dateFrom) sales = sales.filter(s => s.date >= currentFilter.dateFrom);
+  if (currentFilter.dateTo) sales = sales.filter(s => s.date <= currentFilter.dateTo);
+  if (currentFilter.customer) sales = sales.filter(s => s.customer.includes(currentFilter.customer));
+  if (currentFilter.status) sales = sales.filter(s => s.status === currentFilter.status);
+  if (currentFilter.search) sales = sales.filter(s => s.inv.includes(currentFilter.search) || s.customer.includes(currentFilter.search));
+  return sales;
+}
+
+function renderSalesTable(page) {
+  currentPage = page || 1;
+  const sales = getFilteredSales();
+  const perPage = 5;
+  const total = sales.length;
+  const pages = Math.ceil(total / perPage) || 1;
+  const start = (currentPage - 1) * perPage;
+  const end = Math.min(start + perPage, total);
+  const pageData = sales.slice(start, end);
+  const tbody = document.getElementById('sales-table-body');
+
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><span class="material-symbols-outlined text-4xl mb-4">receipt_long</span><p>لا توجد فواتير مبيعات</p></div></td></tr>';
+    document.getElementById('table-info').textContent = '0 نتيجة';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  pageData.forEach(s => {
+    html += `<tr class="hover:bg-surface-container-low transition-colors group">
+      <td class="font-bold">${s.inv}</td>
+      <td>${s.date}</td>
+      <td>${s.customer}</td>
+      <td class="font-bold">${s.amount.toLocaleString('ar-SA')} ر.س</td>
+      <td>${UI.statusBadge(s.status)}</td>
+      <td>
+        <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button class="p-1 hover:bg-surface-container-high text-on-surface-variant rounded" onclick="viewInvoice(${s.id})" title="عرض">
+            <span class="material-symbols-outlined text-sm">visibility</span>
+          </button>
+          <button class="p-1 hover:bg-surface-container-high text-on-surface-variant rounded" onclick="editInvoice(${s.id})" title="تعديل">
+            <span class="material-symbols-outlined text-sm">edit</span>
+          </button>
+          <button class="p-1 hover:bg-error-container text-error rounded" onclick="deleteInvoice(${s.id})" title="حذف">
+            <span class="material-symbols-outlined text-sm">delete</span>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+  document.getElementById('table-info').textContent = `عرض ${start + 1}-${end} من أصل ${total} فاتورة`;
+  document.getElementById('pagination').innerHTML = UI.pagination(currentPage, total, perPage, 'renderSalesTable');
+}
+
+function showAddInvoiceModal() {
+  const body = `
+    ${UI.formField('رقم الفاتورة', '<input type="text" id="modal-inv" class="w-full" placeholder="INV-2024-XXX" required/>')}
+    ${UI.formField('التاريخ', '<input type="date" id="modal-date" class="w-full" value="' + new Date().toISOString().split('T')[0] + '" required/>')}
+    ${UI.formField('العميل', '<input type="text" id="modal-customer" class="w-full" placeholder="اسم العميل" required/>')}
+    ${UI.formField('المبلغ', '<input type="number" id="modal-amount" class="w-full" placeholder="0.00" step="0.01" required/>')}
+    ${UI.formField('حالة الدفع', '<select id="modal-status" class="w-full"><option value="مدفوعة">مدفوعة</option><option value="مدفوعة جزئياً">مدفوعة جزئياً</option><option value="غير مدفوعة">غير مدفوعة</option></select>')}
+  `;
+  UI.modal('إضافة فاتورة مبيعات جديدة', body, () => {
+    const inv = document.getElementById('modal-inv').value.trim();
+    const date = document.getElementById('modal-date').value;
+    const customer = document.getElementById('modal-customer').value.trim();
+    const amount = parseFloat(document.getElementById('modal-amount').value);
+    const status = document.getElementById('modal-status').value;
+    if (!inv || !date || !customer || !amount) { UI.toast('يرجى تعبئة جميع الحقول', 'error'); return false; }
+    DB.collection('sales').add({ inv, date, customer, amount, status });
+    UI.toast('تم إضافة الفاتورة بنجاح');
+    renderStats();
+    renderSalesTable(1);
+  }, 'إضافة', true);
+}
+
+function deleteInvoice(id) {
+  UI.confirmDelete('هل أنت متأكد من حذف هذه الفاتورة؟', () => {
+    DB.collection('sales').delete(id);
+    UI.toast('تم حذف الفاتورة', 'error');
+    renderStats();
+    renderSalesTable(currentPage);
+  });
+}
+
+function viewInvoice(id) {
+  const s = DB.collection('sales').find(id);
+  if (!s) return;
+  const body = `
+    <div class="space-y-3">
+      <div class="flex justify-between py-2 border-b border-outline-variant"><span class="font-bold text-on-surface-variant">رقم الفاتورة</span><span>${s.inv}</span></div>
+      <div class="flex justify-between py-2 border-b border-outline-variant"><span class="font-bold text-on-surface-variant">التاريخ</span><span>${s.date}</span></div>
+      <div class="flex justify-between py-2 border-b border-outline-variant"><span class="font-bold text-on-surface-variant">العميل</span><span>${s.customer}</span></div>
+      <div class="flex justify-between py-2 border-b border-outline-variant"><span class="font-bold text-on-surface-variant">المبلغ</span><span class="font-bold">${s.amount.toLocaleString('ar-SA')} ر.س</span></div>
+      <div class="flex justify-between py-2"><span class="font-bold text-on-surface-variant">حالة الدفع</span><span>${UI.statusBadge(s.status)}</span></div>
+    </div>
+  `;
+  UI.modal('تفاصيل الفاتورة', body, null, 'إغلاق', false);
+}
+
+function editInvoice(id) {
+  const s = DB.collection('sales').find(id);
+  if (!s) return;
+  const body = `
+    ${UI.formField('رقم الفاتورة', '<input type="text" id="modal-inv" class="w-full" value="' + s.inv + '" required/>')}
+    ${UI.formField('التاريخ', '<input type="date" id="modal-date" class="w-full" value="' + s.date + '" required/>')}
+    ${UI.formField('العميل', '<input type="text" id="modal-customer" class="w-full" value="' + s.customer + '" required/>')}
+    ${UI.formField('المبلغ', '<input type="number" id="modal-amount" class="w-full" value="' + s.amount + '" step="0.01" required/>')}
+    ${UI.formField('حالة الدفع', '<select id="modal-status" class="w-full"><option value="مدفوعة"' + (s.status === 'مدفوعة' ? ' selected' : '') + '>مدفوعة</option><option value="مدفوعة جزئياً"' + (s.status === 'مدفوعة جزئياً' ? ' selected' : '') + '>مدفوعة جزئياً</option><option value="غير مدفوعة"' + (s.status === 'غير مدفوعة' ? ' selected' : '') + '>غير مدفوعة</option></select>')}
+  `;
+  UI.modal('تعديل الفاتورة', body, () => {
+    const inv = document.getElementById('modal-inv').value.trim();
+    const date = document.getElementById('modal-date').value;
+    const customer = document.getElementById('modal-customer').value.trim();
+    const amount = parseFloat(document.getElementById('modal-amount').value);
+    const status = document.getElementById('modal-status').value;
+    if (!inv || !date || !customer || !amount) { UI.toast('يرجى تعبئة جميع الحقول', 'error'); return false; }
+    DB.collection('sales').update(id, { inv, date, customer, amount, status });
+    UI.toast('تم تحديث الفاتورة بنجاح');
+    renderStats();
+    renderSalesTable(currentPage);
+  }, 'حفظ التغييرات', true);
+}
+
+function filterSales(value) {
+  currentFilter.search = value;
+  renderSalesTable(1);
+}
+
+function showFilterPanel() {
+  document.getElementById('filter-panel').classList.add('open');
+}
+
+function applyFilter() {
+  currentFilter.dateFrom = document.getElementById('filter-date-from').value;
+  currentFilter.dateTo = document.getElementById('filter-date-to').value;
+  currentFilter.customer = document.getElementById('filter-customer').value.trim();
+  currentFilter.status = document.getElementById('filter-status').value;
+  document.getElementById('filter-panel').classList.remove('open');
+  renderSalesTable(1);
+}
+
+function resetFilter() {
+  currentFilter = {};
+  document.getElementById('filter-date-from').value = '';
+  document.getElementById('filter-date-to').value = '';
+  document.getElementById('filter-customer').value = '';
+  document.getElementById('filter-status').value = '';
+  renderSalesTable(1);
+}
+
+function exportSales() {
+  const sales = getFilteredSales();
+  if (sales.length === 0) { UI.toast('لا توجد بيانات للتصدير', 'error'); return; }
+  let csv = 'رقم الفاتورة,التاريخ,العميل,المبلغ,حالة الدفع\n';
+  sales.forEach(s => { csv += `${s.inv},${s.date},${s.customer},${s.amount},${s.status}\n`; });
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'sales_export.csv'; link.click();
+  UI.toast('تم تصدير البيانات بنجاح');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.getCurrentUser() || JSON.parse(localStorage.getItem('np_session'));
+  if (user) { document.getElementById('user-name').textContent = user.name; document.getElementById('user-role').textContent = user.role; }
+  renderStats();
+  renderSalesTable(1);
+});
+</script>
+</body>
+</html>

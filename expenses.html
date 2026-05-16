@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - المصاريف</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="expenses">
+<div id="sidebar-container"></div>
+<header class="topbar">
+<div class="flex items-center gap-4">
+<div class="relative"><span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2" style="color:var(--on-surface-variant);">search</span>
+<input class="bg-surface-container-low border-none pr-10 py-2 w-64 text-body-md" placeholder="بحث في المصاريف..." type="text"/></div>
+<button class="btn-ghost flex items-center gap-2 px-4 py-2"><span class="material-symbols-outlined">notifications</span></button>
+</div>
+<div class="flex items-center gap-4">
+<button class="btn-primary flex items-center gap-2 px-6 py-2" onclick="openExpenseModal()"><span class="material-symbols-outlined">add</span> إضافة مصروف</button>
+<div class="flex items-center gap-3 border-r border-outline-variant pr-4 mr-2">
+<div class="text-left"><div class="font-bold text-sm" id="user-name">أحمد المحمد</div><div class="text-xs" style="color:var(--on-surface-variant);">مدير النظام</div></div>
+<span class="material-symbols-outlined text-3xl" style="color:var(--primary);">account_circle</span>
+</div>
+</div>
+</header>
+<main class="main-content">
+<div class="main-canvas">
+<div class="flex justify-between items-end mb-8">
+<div><h1 class="text-3xl font-bold" style="color:var(--primary);">إدارة المصاريف</h1><p class="mt-2" style="color:var(--on-surface-variant);">تسجيل ومتابعة المصروفات التشغيلية والإدارية</p></div>
+<div class="flex gap-3">
+<button class="btn-outline flex items-center gap-2"><span class="material-symbols-outlined">download</span> تصدير</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8" id="stats-container"></div>
+<div class="flex gap-2 mb-6">
+<select class="w-48" id="filter-category" onchange="renderExpenses()"><option value="">كل التصنيفات</option><option>خدمات</option><option>صيانة</option><option>إدارية</option><option>إيجارات</option><option>رواتب</option><option>أخرى</option></select>
+<select class="w-48" id="filter-status" onchange="renderExpenses()"><option value="">كل الحالات</option><option>مدفوع</option><option>معلق</option></select>
+</div>
+<div class="card overflow-hidden">
+<table class="w-full text-right">
+<thead><tr><th>البيان</th><th>التصنيف</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+<tbody id="expenses-table"></tbody>
+</table>
+<div class="p-4 border-t border-outline-variant flex justify-between items-center">
+<span class="text-sm" style="color:var(--on-surface-variant);" id="record-count"></span>
+<div id="pagination"></div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+<div class="card p-6 lg:col-span-2"><h3 class="font-bold text-lg mb-6" style="color:var(--primary);">تحليل المصاريف الشهرية</h3>
+<div class="flex items-end justify-between gap-4 h-48 px-2">
+<div class="flex-1 flex flex-col items-center"><div class="w-full bg-surface-container-high" style="height:60%;background:var(--primary);"></div><span class="mt-2 text-xs font-bold">يناير</span></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full bg-surface-container-high" style="height:75%;background:var(--primary);"></div><span class="mt-2 text-xs font-bold">فبراير</span></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full bg-surface-container-high" style="height:45%;background:var(--primary);"></div><span class="mt-2 text-xs font-bold">مارس</span></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full bg-surface-container-high" style="height:90%;background:var(--primary);"></div><span class="mt-2 text-xs font-bold">أبريل</span></div>
+<div class="flex-1 flex flex-col items-center"><div class="w-full bg-surface-container-high" style="height:55%;background:var(--primary);"></div><span class="mt-2 text-xs font-bold">مايو</span></div>
+</div></div>
+<div class="card p-6" style="background:var(--inverse-surface);color:var(--primary-fixed);">
+<h3 class="font-bold text-lg mb-4">نصائح لتقليل المصاريف</h3>
+<ul class="space-y-3 opacity-90"><li class="flex items-center gap-2"><span class="material-symbols-outlined text-sm">lightbulb</span> خفض استهلاك الكهرباء بنسبة 15%</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-sm">lightbulb</span> إعادة التفاوض على عقود الإيجار</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-sm">lightbulb</span> أتممة الفواتير لتقليل الأخطاء</li></ul>
+</div>
+</div>
+</div>
+<footer class="app-footer"><span>© 2024 نقدي برو - جميع الحقوق محفوظة</span><div class="flex gap-4"><a href="#" style="color:var(--on-surface-variant);">اتفاقية الاستخدام</a><a href="#" style="color:var(--on-surface-variant);">سياسة الخصوصية</a></div></footer>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+function renderExpenses() {
+  let data = DB.collection('expenses').all();
+  const cat = document.getElementById('filter-category').value;
+  const st = document.getElementById('filter-status').value;
+  if (cat) data = data.filter(e => e.category === cat);
+  if (st) data = data.filter(e => e.status === st);
+  const total = data.reduce((s,i) => s + i.amount, 0);
+  const paid = data.filter(e => e.status === 'مدفوع').length;
+  document.getElementById('stats-container').innerHTML = UI.stats([
+    { label: 'إجمالي المصاريف', value: total.toLocaleString() + ' ر.س', icon: 'payments', color: 'var(--primary)' },
+    { label: 'عدد المصروفات', value: data.length, icon: 'receipt', color: 'var(--secondary)' },
+    { label: 'مدفوعة', value: paid, icon: 'check_circle', color: '#22c55e', bg: '#dcfce7', iconColor: '#22c55e' },
+    { label: 'معلقة', value: data.filter(e => e.status === 'معلق').length, icon: 'pending', color: 'var(--secondary)', bg: 'var(--secondary-container)' }
+  ]);
+  const tbody = document.getElementById('expenses-table');
+  tbody.innerHTML = data.map(e => `<tr>
+    <td class="font-bold">${e.desc}</td>
+    <td><span class="badge badge-neutral">${e.category}</span></td>
+    <td class="font-bold">${e.amount.toLocaleString()} ر.س</td>
+    <td>${e.date}</td>
+    <td>${UI.statusBadge(e.status)}</td>
+    <td><button class="btn-ghost px-2 py-1" onclick="deleteExpense(${e.id})"><span class="material-symbols-outlined text-sm">delete</span></button></td>
+  </tr>`).join('');
+  document.getElementById('record-count').textContent = `عرض ${data.length} من أصل ${data.length} مصروف`;
+}
+function deleteExpense(id) {
+  UI.confirmDelete('هل أنت متأكد من حذف هذا المصروف؟', () => { DB.collection('expenses').delete(id); UI.toast('تم الحذف'); renderExpenses(); });
+}
+function openExpenseModal() {
+  UI.modal('إضافة مصروف جديد', `
+    ${UI.formField('البيان', '<input type="text" id="f-desc" class="w-full" placeholder="وصف المصروف"/>')}
+    ${UI.formField('التصنيف', '<select id="f-cat" class="w-full"><option>خدمات</option><option>صيانة</option><option>إدارية</option><option>إيجارات</option><option>رواتب</option><option>أخرى</option></select>')}
+    ${UI.formField('المبلغ (ر.س)', '<input type="number" id="f-amount" class="w-full" value="0"/>')}
+    ${UI.formField('التاريخ', '<input type="date" id="f-date" class="w-full"/>')}
+    ${UI.formField('الحالة', '<select id="f-status" class="w-full"><option>مدفوع</option><option>معلق</option></select>')}
+  `, () => {
+    const desc = document.getElementById('f-desc').value;
+    const category = document.getElementById('f-cat').value;
+    const amount = parseFloat(document.getElementById('f-amount').value);
+    const date = document.getElementById('f-date').value;
+    const status = document.getElementById('f-status').value;
+    if (!desc || !amount) { UI.toast('يرجى تعبئة الحقول المطلوبة', 'error'); return; }
+    DB.collection('expenses').add({ desc, category, amount, date: date || new Date().toISOString().split('T')[0], status });
+    UI.toast('تم إضافة المصروف'); renderExpenses();
+  });
+}
+document.addEventListener('DOMContentLoaded', renderExpenses);
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - لوحة التحكم</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="dashboard">
+<div id="sidebar-container"></div>
+<header class="topbar">
+  <div class="flex items-center gap-4" style="flex-direction:row;">
+    <span class="hamburger material-symbols-outlined" onclick="document.querySelector('.sidebar').classList.toggle('open')" style="cursor:pointer;font-size:28px;">menu</span>
+    <span class="material-symbols-outlined search-toggle" onclick="this.nextElementSibling.classList.toggle('hidden')" style="cursor:pointer;">search</span>
+    <input type="text" placeholder="بحث..." class="hidden" style="width:200px;padding:8px 12px;font-size:13px;border:1px solid var(--outline-variant);" id="topbar-search"/>
+  </div>
+  <div class="flex items-center gap-3" style="flex-direction:row;">
+    <button class="btn-ghost" style="padding:8px 16px;display:flex;align-items:center;gap:6px;" onclick="location.href='reports.html'">
+      <span class="material-symbols-outlined" style="font-size:18px;">assessment</span> تقارير
+    </button>
+    <button class="btn-ghost" style="padding:8px 16px;display:flex;align-items:center;gap:6px;" onclick="Auth.logout()">
+      <span class="material-symbols-outlined" style="font-size:18px;">logout</span> خروج
+    </button>
+    <div class="flex items-center gap-2" style="flex-direction:row;">
+      <div style="width:36px;height:36px;background:var(--primary-container);display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined text-white" style="font-size:20px;">person</span>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;" id="user-name-display">---</div>
+        <div style="font-size:10px;color:var(--on-surface-variant);font-weight:700;" id="user-role-display">---</div>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="main-content">
+  <div class="main-canvas">
+    <div class="flex items-center justify-between mb-6" style="flex-direction:row;">
+      <h1 class="text-2xl font-bold" id="greeting" style="font-family:'Playfair Display',serif;">مرحباً</h1>
+      <div class="flex gap-2" style="flex-direction:row;">
+        <button class="btn-outline flex items-center gap-2" onclick="location.href='reports.html'"><span class="material-symbols-outlined">assessment</span> تقارير سريعة</button>
+        <button class="btn-primary flex items-center gap-2" onclick="location.href='sales.html'"><span class="material-symbols-outlined">add</span> فاتورة جديدة</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="stats-grid"></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6" style="flex-direction:row;">
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-4" style="flex-direction:row;">
+          <h3 style="font-size:16px;font-weight:700;">إجراءات سريعة</h3>
+          <span class="material-symbols-outlined" style="color:var(--container-gold);">flash_on</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3" id="quick-actions"></div>
+      </div>
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-4" style="flex-direction:row;">
+          <h3 style="font-size:16px;font-weight:700;">نشاط المبيعات الأسبوعي</h3>
+          <span class="material-symbols-outlined" style="color:var(--container-gold);">trending_up</span>
+        </div>
+        <div class="flex items-end gap-3 h-40 pb-2" style="border-bottom:1px solid var(--outline-variant);flex-direction:row;" id="sales-chart"></div>
+        <div class="flex justify-between mt-2" id="chart-labels" style="flex-direction:row;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flex items-center justify-between p-4 border-b border-outline-variant" style="flex-direction:row;">
+        <h3 style="font-size:16px;font-weight:700;">آخر المبيعات</h3>
+        <a href="sales.html" class="btn-ghost" style="padding:8px 16px;font-size:12px;">عرض الكل</a>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>الفاتورة</th><th>التاريخ</th><th>العميل</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+          <tbody id="recent-sales-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <footer class="app-footer">
+    <span>© 2024 نقدي برو - نظام الإدارة المالية المتقدمة</span>
+    <span style="font-size:11px;letter-spacing:0.05em;">جميع الحقوق محفوظة</span>
+  </footer>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function() {
+  const user = Auth.getCurrentUser();
+  const nameEl = document.getElementById('user-name-display');
+  const roleEl = document.getElementById('user-role-display');
+  const greetingEl = document.getElementById('greeting');
+  if (user) {
+    nameEl.textContent = user.name;
+    roleEl.textContent = user.role;
+    greetingEl.textContent = 'مرحباً ' + user.name;
+  }
+
+  const stats = DB.getStats();
+
+  function fmt(n) {
+    return Number(n).toLocaleString('ar-SA') + ' ر.س';
+  }
+
+  document.getElementById('stats-grid').innerHTML = UI.stats([
+    { label: 'إجمالي المبيعات', value: fmt(stats.totalSales), icon: 'payments', color: 'var(--primary)' },
+    { label: 'عدد المستخدمين', value: stats.totalUsers, icon: 'group', color: 'var(--container-gold)' },
+    { label: 'المنتجات النشطة', value: stats.totalProducts, icon: 'inventory_2', color: 'var(--tertiary)' },
+    { label: 'المشتريات', value: fmt(stats.totalPurchases), icon: 'shopping_cart', color: 'var(--container-gold)' },
+  ]);
+
+  const quickActions = [
+    { page: 'dashboard', icon: 'dashboard', label: 'Dashboard', color: '#412e00' },
+    { page: 'sales', icon: 'point_of_sale', label: 'POS', color: '#775a19' },
+    { page: 'sales', icon: 'add_shopping_cart', label: 'إضافة بيع', color: '#412e00' },
+    { page: 'products', icon: 'inventory_2', label: 'المنتجات', color: '#775a19' },
+    { page: 'customers', icon: 'groups', label: 'العملاء', color: '#412e00' },
+    { page: 'sales', icon: 'receipt', label: 'الفواتير', color: '#775a19' },
+    { page: 'reports', icon: 'assessment', label: 'التقارير', color: '#412e00' },
+  ];
+  document.getElementById('quick-actions').innerHTML = quickActions.map(a =>
+    '<a href="' + a.page + '.html" style="display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--outline-variant);text-decoration:none;color:"' + a.color + '";font-size:12px;font-weight:700;">' +
+    '<span class="material-symbols-outlined" style="font-size:20px;color:' + a.color + ';">' + a.icon + '</span>' +
+    a.label + '</a>'
+  ).join('');
+
+  const days = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+  const values = [4200, 6800, 3500, 9100, 5200, 12400, 3800];
+  const maxVal = Math.max(...values);
+  document.getElementById('sales-chart').innerHTML = values.map(v => {
+    const pct = (v / maxVal) * 100;
+    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;">' +
+      '<div style="width:80%;background:var(--primary-container);height:' + pct + '%;min-height:4px;transition:height 0.5s;" title="' + fmt(v) + '"></div>' +
+      '</div>';
+  }).join('');
+  document.getElementById('chart-labels').innerHTML = days.map(d => '<span style="flex:1;text-align:center;font-size:10px;font-weight:700;color:var(--on-surface-variant);">' + d + '</span>').join('');
+
+  const sales = DB.collection('sales').all().slice(-5).reverse();
+  document.getElementById('recent-sales-tbody').innerHTML = sales.map(s =>
+    '<tr><td style="font-weight:700;">' + s.inv + '</td><td>' + s.date + '</td><td>' + s.customer + '</td><td style="font-weight:700;">' + fmt(s.amount) + '</td><td>' + UI.statusBadge(s.status) + '</td></tr>'
+  ).join('');
+})();
+</script>
+</body>
+</html>

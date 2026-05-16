@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - الحسابات العامة</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="general-accounts">
+<div id="sidebar-container"></div>
+<header class="topbar">
+<div class="flex items-center gap-4">
+<div class="text-left">
+<div class="font-bold text-sm" id="user-name">أحمد المحمد</div>
+<div class="text-[10px] text-on-surface-variant font-bold" id="user-role">مدير النظام</div>
+</div>
+</div>
+<div class="flex-1 flex justify-start max-w-xl mr-8">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant pr-10 py-2 text-body-md focus:border-primary focus:ring-0" placeholder="بحث عن حساب..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="material-symbols-outlined text-on-surface-variant">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant">language</button>
+</div>
+</header>
+<main class="main-content">
+<div class="main-canvas">
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary mb-2">الحسابات العامة</h1>
+<p class="text-on-surface-variant font-body-md">السنة المالية: 2024 | العملة: ريال سعودي</p>
+</div>
+<div class="flex gap-4">
+<button class="btn-outline flex items-center gap-2"><span class="material-symbols-outlined">file_download</span> تصدير PDF</button>
+<button class="btn-primary flex items-center gap-2"><span class="material-symbols-outlined">lock</span> إقفال الفترة</button>
+</div>
+</div>
+<div class="grid grid-cols-4 gap-6 mb-8">
+<div class="card p-6"><div class="text-on-surface-variant font-label-lg mb-2">إجمالي الأصول</div><div class="font-headline-md text-headline-md text-primary">1,245,000.00</div><div class="flex items-center gap-1 text-green-700 mt-2 text-xs font-bold"><span class="material-symbols-outlined text-sm">trending_up</span>+4.2%</div></div>
+<div class="card p-6"><div class="text-on-surface-variant font-label-lg mb-2">إجمالي الالتزامات</div><div class="font-headline-md text-headline-md text-error">450,200.00</div><div class="flex items-center gap-1 text-error mt-2 text-xs font-bold"><span class="material-symbols-outlined text-sm">trending_down</span>-1.5%</div></div>
+<div class="card p-6"><div class="text-on-surface-variant font-label-lg mb-2">حقوق الملكية</div><div class="font-headline-md text-headline-md text-secondary">794,800.00</div><div class="flex items-center gap-1 text-secondary mt-2 text-xs font-bold"><span class="material-symbols-outlined text-sm">equal</span>مستقر</div></div>
+<div class="card p-6"><div class="text-on-surface-variant font-label-lg mb-2">صافي الربح المحقق</div><div class="font-headline-md text-headline-md text-primary">125,500.00</div><div class="flex items-center gap-1 text-green-700 mt-2 text-xs font-bold"><span class="material-symbols-outlined text-sm">check_circle</span>مدقق</div></div>
+</div>
+<div class="tab-bar mb-6" id="tab-bar">
+<button class="active" onclick="switchTab('trial')">ميزان المراجعة</button>
+<button onclick="switchTab('balance')">الميزانية العمومية</button>
+<button onclick="switchTab('ledger')">الأستاذ العام</button>
+<button onclick="switchTab('income')">قائمة الدخل</button>
+</div>
+<div id="table-section" class="card overflow-hidden">
+<div class="p-6 border-b border-outline-variant flex items-center justify-between">
+<h3 class="font-title-lg text-title-lg text-primary">ميزان المراجعة التحليلي</h3>
+<div class="flex gap-2">
+<input class="bg-surface border border-outline-variant px-4 py-2 text-sm" placeholder="بحث عن حساب..."/>
+<button class="material-symbols-outlined p-2 border border-outline-variant text-on-surface-variant">filter_list</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right">
+<thead>
+<tr class="bg-surface-container border-b border-outline-variant">
+<th class="p-4 font-label-lg text-outline">كود الحساب</th>
+<th class="p-4 font-label-lg text-outline">اسم الحساب</th>
+<th class="p-4 font-label-lg text-outline text-left">الرصيد الافتتاحي</th>
+<th class="p-4 font-label-lg text-outline text-left text-primary">مدين</th>
+<th class="p-4 font-label-lg text-outline text-left text-error">دائن</th>
+<th class="p-4 font-label-lg text-outline text-left">الرصيد الختامي</th>
+</tr>
+</thead>
+<tbody id="accounts-body"></tbody>
+<tfoot id="accounts-footer"></tfoot>
+</table>
+</div>
+</div>
+<div class="mt-8 grid grid-cols-3 gap-6">
+<div class="card p-6 col-span-1">
+<h4 class="font-title-lg text-title-lg text-primary mb-6">توزيع الأصول</h4>
+<div class="space-y-4">
+<div><div class="flex justify-between font-label-lg mb-1"><span>أصول متداولة</span><span>65%</span></div><div class="progress-bar"><div class="progress-bar-fill secondary" style="width:65%"></div></div></div>
+<div><div class="flex justify-between font-label-lg mb-1"><span>أصول ثابتة</span><span>25%</span></div><div class="progress-bar"><div class="progress-bar-fill primary" style="width:25%"></div></div></div>
+<div><div class="flex justify-between font-label-lg mb-1"><span>أخرى</span><span>10%</span></div><div class="progress-bar"><div class="progress-bar-fill" style="width:10%;background:var(--outline)"></div></div></div>
+</div>
+</div>
+<div class="col-span-2 bg-primary-container p-6 relative overflow-hidden">
+<div class="absolute -left-10 -bottom-10 opacity-10"><span class="material-symbols-outlined text-[200px]" style="font-variation-settings:'FILL'1;">account_balance</span></div>
+<div class="relative z-10">
+<h4 class="font-title-lg text-title-lg text-primary-fixed mb-6">ملخص الميزانية العمومية</h4>
+<div class="grid grid-cols-2 gap-8">
+<div><h5 class="font-label-lg border-b border-primary-fixed-dim/30 pb-2 mb-4">الجانب المدين (الأصول)</h5><ul class="space-y-3" id="debit-summary"></ul></div>
+<div><h5 class="font-label-lg border-b border-primary-fixed-dim/30 pb-2 mb-4">الجانب الدائن (الخصوم)</h5><ul class="space-y-3" id="credit-summary"></ul></div>
+</div>
+</div>
+</div>
+</div>
+<footer class="mt-8 p-6 bg-surface-container-highest border border-outline-variant flex justify-between items-center">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings:'FILL'1;">security</span>
+<span class="text-sm text-on-surface-variant">آخر تدقيق: <span class="font-bold">منذ 15 دقيقة</span></span>
+</div>
+<span class="text-xs text-on-surface-variant">نظام محاسبي معتمد من هيئة الزكاة والضريبة والجمارك</span>
+</footer>
+</div>
+<footer class="app-footer">
+<div>© 2024 نقدي برو - جميع الحقوق محفوظة</div>
+<div class="flex gap-6">
+<a class="hover:text-primary" href="#">اتفاقية الاستخدام</a>
+<a class="hover:text-primary" href="#">سياسة الخصوصية</a>
+<a class="hover:text-primary" href="#">الدعم الفني</a>
+</div>
+</footer>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+function loadAccounts() {
+const accounts = DB.collection('accounts').all();
+const tbody = document.getElementById('accounts-body');
+const tfoot = document.getElementById('accounts-footer');
+let totalDebit = 0, totalCredit = 0;
+tbody.innerHTML = accounts.map(a => {
+totalDebit += a.debit; totalCredit += a.credit;
+return `<tr class="hover:bg-surface-container-low transition-colors border-b border-outline-variant/30">
+<td class="p-4">${a.code}</td>
+<td class="p-4 font-bold">${a.name}</td>
+<td class="p-4 text-left">${a.opening.toFixed(2)}</td>
+<td class="p-4 text-left text-primary">${a.debit.toFixed(2)}</td>
+<td class="p-4 text-left text-error">${a.credit.toFixed(2)}</td>
+<td class="p-4 text-left font-bold">${a.closing.toFixed(2)}</td>
+</tr>`;
+}).join('');
+tfoot.innerHTML = `<tr class="bg-primary text-on-primary"><td class="p-4 font-bold" colspan="2">المجاميع الكلية</td>
+<td class="p-4 font-bold">${accounts.reduce((s,a) => s + a.opening, 0).toFixed(2)}</td>
+<td class="p-4 font-bold">${totalDebit.toFixed(2)}</td>
+<td class="p-4 font-bold">${totalCredit.toFixed(2)}</td>
+<td class="p-4 font-bold">${accounts.reduce((s,a) => s + a.closing, 0).toFixed(2)}</td></tr>`;
+
+document.getElementById('debit-summary').innerHTML = '<li class="flex justify-between text-sm"><span>النقد</span><span class="font-bold">450k</span></li><li class="flex justify-between text-sm"><span>المدينون</span><span class="font-bold">120k</span></li><li class="flex justify-between text-sm"><span>المخزون</span><span class="font-bold">210k</span></li><li class="flex justify-between text-sm"><span>الأصول الثابتة</span><span class="font-bold">465k</span></li>';
+document.getElementById('credit-summary').innerHTML = '<li class="flex justify-between text-sm"><span>الموردون</span><span class="font-bold">180k</span></li><li class="flex justify-between text-sm"><span>قروض</span><span class="font-bold">270k</span></li><li class="flex justify-between text-sm"><span>رأس المال</span><span class="font-bold">500k</span></li><li class="flex justify-between text-sm"><span>الأرباح المبقاة</span><span class="font-bold">295k</span></li>';
+}
+
+function switchTab(tab) {
+document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
+document.querySelector(`.tab-bar button[onclick*="'${tab}'"]`).classList.add('active');
+const titles = { trial: 'ميزان المراجعة التحليلي', balance: 'الميزانية العمومية', ledger: 'الأستاذ العام', income: 'قائمة الدخل' };
+document.querySelector('#table-section h3').textContent = titles[tab] || 'ميزان المراجعة';
+}
+
+document.addEventListener('DOMContentLoaded', loadAccounts);
+</script>
+</body>
+</html>

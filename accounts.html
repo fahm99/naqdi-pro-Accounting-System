@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - شجرة الحسابات</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="accounts">
+<div id="sidebar-container"></div>
+<header class="topbar">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary">calculate</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary">point_of_sale</button>
+<button class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL'1;">add_circle</button>
+<div class="h-6 w-px bg-outline-variant mx-2"></div>
+<div class="text-left">
+<div class="font-bold text-sm" id="user-name">أحمد المحمد</div>
+<div class="text-[10px] text-on-surface-variant font-bold" id="user-role">مدير النظام</div>
+</div>
+</div>
+<div class="flex-1 flex justify-start max-w-xl mr-8">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant pr-10 py-2 text-body-md focus:border-primary focus:ring-0" placeholder="بحث في الحسابات..." type="text"/>
+</div>
+</div>
+</header>
+<main class="main-content">
+<div class="main-canvas">
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary mb-2">شجرة الحسابات</h1>
+<p class="text-on-surface-variant font-body-md">الهيكل المحاسبي الموحد لكافة الحسابات المالية</p>
+</div>
+<div class="flex gap-4">
+<button class="btn-outline flex items-center gap-2" onclick="toggleAll()">
+<span class="material-symbols-outlined">unfold_more</span> توسيع الكل
+</button>
+<button class="btn-primary flex items-center gap-2" onclick="showAddAccountModal()">
+<span class="material-symbols-outlined">add</span> إضافة حساب
+</button>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-6 mb-8">
+<div class="card p-6 flex flex-col justify-between">
+<div><div class="text-on-surface-variant font-label-lg mb-2">إجمالي الأصول</div>
+<div class="font-headline-md text-headline-md text-primary" id="total-assets">1,245,000 ر.س</div></div>
+<div class="mt-4 flex items-center gap-1 text-green-700 font-label-sm">
+<span class="material-symbols-outlined text-sm">trending_up</span> +12.5% عن الشهر الماضي
+</div>
+</div>
+<div class="card p-6 flex flex-col justify-between">
+<div><div class="text-on-surface-variant font-label-lg mb-2">إجمالي الخصوم</div>
+<div class="font-headline-md text-headline-md text-error" id="total-liabilities">420,500 ر.س</div></div>
+<div class="mt-4 flex items-center gap-1 text-error font-label-sm">
+<span class="material-symbols-outlined text-sm">trending_down</span> التزامات جارية +2.1%
+</div>
+</div>
+<div class="bg-inverse-surface p-6 flex flex-col justify-center relative overflow-hidden border border-outline-variant">
+<div class="relative z-10">
+<div class="text-tertiary-fixed-dim font-label-lg mb-2">حقوق الملكية (الصافي)</div>
+<div class="font-headline-md text-headline-md text-primary-fixed" id="total-equity">824,500 ر.س</div>
+</div>
+<div class="absolute -bottom-6 -left-6 opacity-10">
+<span class="material-symbols-outlined text-[160px]" style="font-variation-settings:'FILL'1;">account_balance</span>
+</div>
+</div>
+</div>
+<div class="card overflow-hidden">
+<div class="p-4 border-b border-outline-variant bg-surface-container flex justify-between items-center">
+<div class="flex gap-2">
+<button class="btn-ghost text-sm px-4 py-2" onclick="toggleAll()">توسيع الكل</button>
+<button class="btn-ghost text-sm px-4 py-2" onclick="toggleAll()">طي الكل</button>
+</div>
+<div class="flex items-center gap-2 border border-outline-variant bg-white px-3 py-1">
+<span class="material-symbols-outlined text-outline">filter_list</span>
+<select class="bg-transparent border-none text-sm focus:ring-0" onchange="filterAccounts(this.value)">
+<option value="all">جميع الحسابات</option>
+<option value="assets">الأصول فقط</option>
+<option value="liabilities">الخصوم فقط</option>
+</select>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="p-4 font-label-lg text-outline">كود الحساب</th>
+<th class="p-4 font-label-lg text-outline">اسم الحساب</th>
+<th class="p-4 font-label-lg text-outline text-left">الرصيد المدين</th>
+<th class="p-4 font-label-lg text-outline text-left">الرصيد الدائن</th>
+<th class="p-4 font-label-lg text-outline text-left">الإجمالي</th>
+<th class="p-4 w-10"></th>
+</tr>
+</thead>
+<tbody id="accounts-table-body"></tbody>
+</table>
+</div>
+</div>
+<div class="mt-8 grid grid-cols-12 gap-8">
+<div class="col-span-12 lg:col-span-7 card p-8 relative overflow-hidden">
+<div class="relative z-10">
+<h3 class="font-headline-md text-headline-md text-primary mb-4">نظرة تحليلية على الدفاتر</h3>
+<p class="text-body-lg text-on-surface-variant max-w-md mb-6">نظام نقدي برو يربط شجرة الحسابات بالقيود اليومية لضمان دقة التقارير الختامية.</p>
+<div class="flex gap-4">
+<div><span class="text-label-sm text-outline">آخر تحديث</span><div class="font-bold text-body-md">اليوم، 10:30 ص</div></div>
+<div class="w-px h-8 bg-outline-variant"></div>
+<div><span class="text-label-sm text-outline">القيود المعلقة</span><div class="font-bold text-body-md text-secondary">12 قيد</div></div>
+</div>
+</div>
+<div class="absolute inset-0 opacity-5">
+<img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=80" alt="" class="w-full h-full object-cover"/>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-5 bg-inverse-surface p-8">
+<h4 class="font-title-lg text-title-lg text-primary-fixed mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined">bolt</span> إدخال سريع للقيد
+</h4>
+<form onsubmit="quickEntry(event)" class="space-y-4">
+<div>
+<label class="block font-label-lg text-label-lg text-tertiary-fixed mb-2">من حساب (مدين)</label>
+<select id="from-account" class="w-full bg-tertiary-container border-none p-3 text-white focus:ring-2 focus:ring-primary-fixed"></select>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-tertiary-fixed mb-2">إلى حساب (دائن)</label>
+<select id="to-account" class="w-full bg-tertiary-container border-none p-3 text-white focus:ring-2 focus:ring-primary-fixed"></select>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-tertiary-fixed mb-2">المبلغ (ر.س)</label>
+<input type="number" id="entry-amount" class="w-full bg-tertiary-container border-none p-3 text-white focus:ring-2 focus:ring-primary-fixed" placeholder="0.00" required/>
+</div>
+<button type="submit" class="w-full bg-primary-fixed text-primary font-bold py-4 mt-4 hover:bg-white">تأكيد القيد المالي</button>
+</form>
+</div>
+</div>
+</div>
+<footer class="app-footer">
+<div>© 2024 نقدي برو - جميع الحقوق محفوظة</div>
+<div class="flex gap-6">
+<a class="hover:text-primary" href="#">اتفاقية الاستخدام</a>
+<a class="hover:text-primary" href="#">سياسة الخصوصية</a>
+<a class="hover:text-primary" href="#">الدعم الفني</a>
+</div>
+</footer>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+function loadAccounts() {
+const accounts = DB.collection('accounts').all();
+const tbody = document.getElementById('accounts-table-body');
+tbody.innerHTML = accounts.map(a => `
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="p-4 font-mono text-primary">${a.code}</td>
+<td class="p-4 font-bold">${a.name}</td>
+<td class="p-4 text-left text-primary">${a.debit.toFixed(2)}</td>
+<td class="p-4 text-left text-error">${a.credit.toFixed(2)}</td>
+<td class="p-4 text-left font-bold">${a.closing.toFixed(2)}</td>
+<td class="p-4"><span class="material-symbols-outlined text-outline cursor-pointer hover:text-primary">edit</span></td>
+</tr>
+`).join('');
+
+document.getElementById('total-assets').textContent = '1,245,000 ر.س';
+document.getElementById('total-liabilities').textContent = '420,500 ر.س';
+document.getElementById('total-equity').textContent = '824,500 ر.س';
+
+const fromSelect = document.getElementById('from-account');
+const toSelect = document.getElementById('to-account');
+const options = accounts.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join('');
+fromSelect.innerHTML = '<option>اختر الحساب...</option>' + options;
+toSelect.innerHTML = '<option>اختر الحساب...</option>' + options;
+}
+
+function toggleAll() {
+document.querySelectorAll('.material-symbols-outlined').forEach(el => {
+if(el.textContent === 'keyboard_arrow_left' || el.textContent === 'keyboard_arrow_down') {
+el.textContent = el.textContent === 'keyboard_arrow_left' ? 'keyboard_arrow_down' : 'keyboard_arrow_left';
+}
+});
+}
+
+function filterAccounts(val) {
+const rows = document.querySelectorAll('#accounts-table-body tr');
+rows.forEach(r => r.style.display = '');
+}
+
+function showAddAccountModal() {
+UI.modal('إضافة حساب جديد', `
+<form id="add-account-form">
+${UI.formField('كود الحساب', '<input type="text" id="acct-code" class="w-full" required/>')}
+${UI.formField('اسم الحساب', '<input type="text" id="acct-name" class="w-full" required/>')}
+${UI.formField('الرصيد الافتتاحي', '<input type="number" id="acct-opening" class="w-full" value="0"/>')}
+</form>
+`, () => {
+DB.collection('accounts').add({
+code: document.getElementById('acct-code').value,
+name: document.getElementById('acct-name').value,
+opening: parseFloat(document.getElementById('acct-opening').value) || 0,
+debit: 0, credit: 0, closing: parseFloat(document.getElementById('acct-opening').value) || 0
+});
+UI.toast('تم إضافة الحساب بنجاح');
+loadAccounts();
+});
+}
+
+function quickEntry(e) {
+e.preventDefault();
+const from = document.getElementById('from-account').value;
+const to = document.getElementById('to-account').value;
+const amount = parseFloat(document.getElementById('entry-amount').value);
+if (from === 'اختر الحساب...' || to === 'اختر الحساب...' || !amount) { UI.toast('يرجى تعبئة جميع الحقول', 'error'); return; }
+DB.collection('journal').add({ date: new Date().toISOString().split('T')[0], desc: `قيد سريع: من ${from} إلى ${to}`, debit: amount, credit: amount, account: `${from}` });
+UI.toast(`تم تسجيل القيد بمبلغ ${amount} ر.س`);
+document.getElementById('entry-amount').value = '';
+}
+
+document.addEventListener('DOMContentLoaded', loadAccounts);
+</script>
+</body>
+</html>

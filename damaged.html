@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - المخزون التالف</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="damaged">
+<div id="sidebar-container"></div>
+<header class="topbar">
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2" style="color:var(--on-surface-variant);">search</span>
+<input class="bg-surface-container-low border-none pr-10 py-2 w-64 text-body-md" placeholder="بحث في التقارير..." type="text"/>
+</div>
+<button class="btn-ghost flex items-center gap-2 px-4 py-2"><span class="material-symbols-outlined">notifications</span></button>
+</div>
+<div class="flex items-center gap-4">
+<button class="btn-ghost flex items-center gap-2 px-4 py-2"><span class="material-symbols-outlined">calculate</span></button>
+<button class="btn-primary flex items-center gap-2 px-6 py-2"><span class="material-symbols-outlined">add_box</span> إضافة تقرير تلف</button>
+<div class="flex items-center gap-3 border-r border-outline-variant pr-4 mr-2">
+<div class="text-left"><div class="font-bold text-sm" id="user-name">أحمد المحمد</div><div class="text-xs" style="color:var(--on-surface-variant);">مدير النظام</div></div>
+<span class="material-symbols-outlined text-3xl" style="color:var(--primary);">account_circle</span>
+</div>
+</div>
+</header>
+<main class="main-content">
+<div class="main-canvas">
+<div class="flex justify-between items-end mb-8">
+<div><h1 class="text-3xl font-bold" style="color:var(--primary);">المخزون التالف والمفقود</h1><p class="mt-2" style="color:var(--on-surface-variant);">متابعة الأصول المتضررة وتحليل الخسائر التشغيلية</p></div>
+<div class="flex gap-3">
+<button class="btn-outline flex items-center gap-2"><span class="material-symbols-outlined">download</span> تصدير</button>
+<button class="btn-primary flex items-center gap-2" onclick="openDamagedModal()"><span class="material-symbols-outlined">add_box</span> إضافة تقرير</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8" id="stats-container"></div>
+<div class="card overflow-hidden">
+<table class="w-full text-right">
+<thead><tr><th>معرف التقرير</th><th>المنتج</th><th>سبب التلف</th><th>الكمية</th><th>القيمة المفقودة</th><th>التاريخ</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+<tbody id="damaged-table"></tbody>
+</table>
+<div class="p-4 border-t border-outline-variant flex justify-between items-center">
+<span class="text-sm" style="color:var(--on-surface-variant);" id="record-count"></span>
+<div id="pagination"></div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+<div class="card p-6 lg:col-span-2"><h3 class="font-bold text-lg mb-6" style="color:var(--primary);">توزيع أسباب التلف</h3>
+<div class="space-y-4">
+<div><div class="flex justify-between mb-1 text-sm font-bold"><span>سوء التخزين (رطوبة)</span><span>42%</span></div><div class="progress-bar"><div class="progress-bar-fill primary" style="width:42%"></div></div></div>
+<div><div class="flex justify-between mb-1 text-sm font-bold"><span>حوادث النقل</span><span>28%</span></div><div class="progress-bar"><div class="progress-bar-fill secondary" style="width:28%"></div></div></div>
+<div><div class="flex justify-between mb-1 text-sm font-bold"><span>عيوب مصنعية</span><span>15%</span></div><div class="progress-bar"><div class="progress-bar-fill" style="background:var(--container-gold);width:15%"></div></div></div>
+<div><div class="flex justify-between mb-1 text-sm font-bold"><span>أخرى</span><span>15%</span></div><div class="progress-bar"><div class="progress-bar-fill" style="background:var(--outline);width:15%"></div></div></div>
+</div></div>
+<div class="card p-6" style="background:var(--primary-container);color:var(--on-primary-container);">
+<h3 class="font-bold text-lg mb-2" style="color:var(--primary-fixed);">إجراء وقائي مقترح</h3>
+<p class="mb-6 opacity-90">بناءً على تحليل البيانات، يوصى بتركيب حساسات رطوبة في المخزن B لتقليل الفاقد بنسبة 20%.</p>
+<button class="px-4 py-2 font-bold" style="background:var(--primary-fixed);color:var(--primary);">بدء تنفيذ الإجراء</button>
+</div>
+</div>
+</div>
+<footer class="app-footer"><span>© 2024 نقدي برو - جميع الحقوق محفوظة</span><div class="flex gap-4"><a href="#" style="color:var(--on-surface-variant);">اتفاقية الاستخدام</a><a href="#" style="color:var(--on-surface-variant);">سياسة الخصوصية</a></div></footer>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+let damagedData = [];
+function renderDamaged() {
+  damagedData = DB.collection('damaged').all();
+  const totalValue = damagedData.reduce((s,i) => s + i.value, 0);
+  const totalQty = damagedData.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('stats-container').innerHTML = UI.stats([
+    { label: 'إجمالي القيمة المفقودة', value: totalValue.toLocaleString() + ' ر.س', icon: 'trending_down', color: 'var(--error)', bg: '#fee2e2', iconColor: 'var(--error)' },
+    { label: 'إجمالي الوحدات التالفة', value: totalQty.toLocaleString(), icon: 'inventory_2', color: 'var(--primary)' },
+    { label: 'السبب الأكثر شيوعاً', value: 'سوء التخزين', icon: 'warning', color: 'var(--secondary)', bg: 'var(--inverse-surface)', iconColor: 'var(--primary-fixed)' },
+    { label: 'الحالات المكتملة', value: damagedData.filter(d => d.status === 'تم التحقق').length + '/' + damagedData.length, icon: 'check_circle', color: 'var(--secondary)' }
+  ]);
+  const tbody = document.getElementById('damaged-table');
+  tbody.innerHTML = damagedData.map(d => `<tr>
+    <td class="font-bold" style="color:var(--primary);">${d.report}</td>
+    <td>${d.product}</td>
+    <td style="color:var(--on-surface-variant);">${d.cause}</td>
+    <td>${d.qty}</td>
+    <td class="font-bold" style="color:var(--error);">${d.value.toLocaleString()} ر.س</td>
+    <td>${d.date}</td>
+    <td>${UI.statusBadge(d.status)}</td>
+    <td><button class="btn-ghost px-3 py-1 text-sm" onclick="deleteDamaged(${d.id})"><span class="material-symbols-outlined text-sm">delete</span></button></td>
+  </tr>`).join('');
+  document.getElementById('record-count').textContent = `عرض ${damagedData.length} من أصل ${damagedData.length} تقرير`;
+}
+function deleteDamaged(id) {
+  UI.confirmDelete('هل أنت متأكد من حذف هذا التقرير؟', () => { DB.collection('damaged').delete(id); UI.toast('تم الحذف'); renderDamaged(); });
+}
+function openDamagedModal() {
+  UI.modal('إضافة تقرير تلف جديد', `
+    ${UI.formField('اسم المنتج', '<input type="text" id="f-product" class="w-full" placeholder="اسم المنتج"/>')}
+    ${UI.formField('سبب التلف', '<input type="text" id="f-cause" class="w-full" placeholder="سبب التلف"/>')}
+    ${UI.formField('الكمية', '<input type="number" id="f-qty" class="w-full" value="1"/>')}
+    ${UI.formField('القيمة المفقودة (ر.س)', '<input type="number" id="f-value" class="w-full" value="0"/>')}
+    ${UI.formField('التاريخ', '<input type="date" id="f-date" class="w-full"/>')}
+  `, () => {
+    const product = document.getElementById('f-product').value;
+    const cause = document.getElementById('f-cause').value;
+    const qty = parseInt(document.getElementById('f-qty').value);
+    const value = parseFloat(document.getElementById('f-value').value);
+    const date = document.getElementById('f-date').value;
+    if (!product || !cause) { UI.toast('يرجى تعبئة الحقول المطلوبة', 'error'); return; }
+    DB.collection('damaged').add({ report: '#TR-' + Date.now(), product, cause, qty, value, date: date || new Date().toISOString().split('T')[0], status: 'قيد المراجعة' });
+    UI.toast('تم إضافة التقرير'); renderDamaged();
+  });
+}
+document.addEventListener('DOMContentLoaded', renderDamaged);
+</script>
+</body>
+</html>

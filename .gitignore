@@ -1,0 +1,20 @@
+# Flutter
+naqdi_pro/build/
+naqdi_pro/.dart_tool/
+naqdi_pro/.packages
+naqdi_pro/.pub/
+naqdi_pro/.pub-cache/
+naqdi_pro/.flutter-plugins
+naqdi_pro/.flutter-plugins-dependencies
+naqdi_pro/pubspec.lock
+naqdi_pro/*.iml
+naqdi_pro/.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+
+# IDE
+.vscode/
+.idea/

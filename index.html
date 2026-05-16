@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - تسجيل الدخول</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body class="login-page" data-page="login">
+<div class="login-card">
+<div class="text-center mb-8">
+<div class="w-20 h-20 bg-primary-container flex items-center justify-center mx-auto mb-4">
+<span class="material-symbols-outlined text-white text-5xl">account_balance</span>
+</div>
+<h1 class="text-3xl font-bold" style="font-family:'Playfair Display',serif;color:var(--primary);">نقدي برو</h1>
+<p class="text-sm mt-2" style="color:var(--on-surface-variant);letter-spacing:0.05em;font-weight:700;">نظام الإدارة المالية المتقدمة</p>
+</div>
+<form id="login-form">
+<div class="mb-4">
+<label class="block text-xs font-bold mb-2" style="color:var(--on-surface-variant);letter-spacing:0.05em;">اسم المستخدم</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2" style="color:var(--on-surface-variant);">person</span>
+<input type="text" id="username" class="w-full pr-10 py-3 bg-surface" placeholder="أدخل اسم المستخدم" required/>
+</div>
+</div>
+<div class="mb-6">
+<label class="block text-xs font-bold mb-2" style="color:var(--on-surface-variant);letter-spacing:0.05em;">كلمة المرور</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2" style="color:var(--on-surface-variant);">lock</span>
+<input type="password" id="password" class="w-full pr-10 py-3 bg-surface" placeholder="أدخل كلمة المرور" required/>
+</div>
+</div>
+<button type="submit" class="btn-primary w-full text-center py-4 mb-4">تسجيل الدخول</button>
+<div id="login-error" class="text-center text-sm font-bold hidden" style="color:var(--error);"></div>
+</form>
+<div class="mt-6 pt-6 border-t border-outline-variant text-center">
+<p class="text-xs font-bold" style="color:var(--on-surface-variant);">حسابات تجريبية:</p>
+<div class="flex flex-wrap gap-2 mt-2 justify-center text-xs">
+<span class="px-2 py-1 bg-surface-container">admin / admin123</span>
+<span class="px-2 py-1 bg-surface-container">accountant / acc123</span>
+<span class="px-2 py-1 bg-surface-container">warehouse / wh123</span>
+</div>
+</div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.getElementById('login-form').addEventListener('submit', function(e) {
+e.preventDefault();
+const username = document.getElementById('username').value.trim();
+const password = document.getElementById('password').value.trim();
+const errorDiv = document.getElementById('login-error');
+const result = Auth.login(username, password);
+if (result.success) {
+window.location.href = 'dashboard.html';
+} else {
+errorDiv.textContent = result.message;
+errorDiv.classList.remove('hidden');
+}
+});
+</script>
+</body>
+</html>

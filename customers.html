@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نقدي برو - العملاء والموردين</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="customers">
+<div id="sidebar-container"></div>
+<header class="topbar">
+  <div class="flex items-center gap-4" style="flex-direction:row;">
+    <span class="hamburger material-symbols-outlined" onclick="document.querySelector('.sidebar').classList.toggle('open')" style="cursor:pointer;font-size:28px;">menu</span>
+    <span class="material-symbols-outlined search-toggle" onclick="this.nextElementSibling.classList.toggle('hidden')" style="cursor:pointer;">search</span>
+    <input type="text" placeholder="بحث عن عميل..." class="hidden" style="width:200px;padding:8px 12px;font-size:13px;border:1px solid var(--outline-variant);" id="topbar-search"/>
+  </div>
+  <div class="flex items-center gap-3" style="flex-direction:row;">
+    <button class="btn-ghost" style="padding:8px 16px;display:flex;align-items:center;gap:6px;" onclick="location.href='reports.html'">
+      <span class="material-symbols-outlined" style="font-size:18px;">assessment</span> تقارير
+    </button>
+    <button class="btn-ghost" style="padding:8px 16px;display:flex;align-items:center;gap:6px;" onclick="Auth.logout()">
+      <span class="material-symbols-outlined" style="font-size:18px;">logout</span> خروج
+    </button>
+    <div class="flex items-center gap-2" style="flex-direction:row;">
+      <div style="width:36px;height:36px;background:var(--primary-container);display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined text-white" style="font-size:20px;">person</span>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;" id="user-name-display">---</div>
+        <div style="font-size:10px;color:var(--on-surface-variant);font-weight:700;" id="user-role-display">---</div>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="main-content">
+  <div class="main-canvas">
+    <div class="flex items-center justify-between mb-6" style="flex-direction:row;">
+      <h1 class="text-2xl font-bold" style="font-family:'Playfair Display',serif;">العملاء والموردين</h1>
+      <div class="flex gap-2" style="flex-direction:row;">
+        <button class="btn-outline flex items-center gap-2" onclick="exportCustomers()"><span class="material-symbols-outlined">download</span> تصدير</button>
+        <button class="btn-primary flex items-center gap-2" onclick="openAddCustomerModal()"><span class="material-symbols-outlined">person_add</span> إضافة عميل</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6" id="customers-stats"></div>
+    <div class="card">
+      <div class="tab-bar" id="customer-tabs">
+        <button class="active" data-tab="customers" onclick="switchTab('customers')">العملاء</button>
+        <button data-tab="suppliers" onclick="switchTab('suppliers')">الموردين</button>
+      </div>
+      <div class="flex items-center justify-between p-4 border-b border-outline-variant" style="flex-direction:row;">
+        <h3 style="font-size:16px;font-weight:700;" id="table-title">قائمة العملاء</h3>
+        <div class="flex gap-2" style="flex-direction:row;">
+          <input type="text" placeholder="بحث..." id="customers-search-input" style="padding:8px 12px;font-size:13px;width:180px;" oninput="renderCustomersTable()"/>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>الاسم</th><th>جهة الاتصال</th><th>الرصيد</th><th>آخر معاملة</th><th>التاريخ</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+          <tbody id="customers-tbody"></tbody>
+        </table>
+      </div>
+      <div class="p-4 flex justify-center" id="customers-pagination"></div>
+    </div>
+  </div>
+  <footer class="app-footer">
+    <span>© 2024 نقدي برو - نظام الإدارة المالية المتقدمة</span>
+    <span style="font-size:11px;letter-spacing:0.05em;">جميع الحقوق محفوظة</span>
+  </footer>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+var currentTab = 'customers';
+var custPage = 1;
+var custPerPage = 5;
+
+function loadCustomers() {
+  return DB.collection('customers').all();
+}
+
+function getFiltered() {
+  var all = loadCustomers().filter(function(c) { return c.type === (currentTab === 'customers' ? 'customer' : 'supplier'); });
+  var q = (document.getElementById('customers-search-input').value || '').trim().toLowerCase();
+  if (q) {
+    all = all.filter(function(c) { return c.name.toLowerCase().indexOf(q) > -1 || (c.contact || '').toLowerCase().indexOf(q) > -1; });
+  }
+  return all;
+}
+
+function renderCustomersTable() {
+  var all = getFiltered();
+  var total = all.length;
+  var start = (custPage - 1) * custPerPage;
+  var paged = all.slice(start, start + custPerPage);
+  var html = '';
+  paged.forEach(function(c) {
+    var bal = Number(c.balance || 0);
+    var balStr = bal.toLocaleString('ar-SA') + ' ر.س';
+    var balColor = bal < 0 ? 'var(--error)' : bal > 0 ? 'var(--primary)' : 'var(--on-surface-variant)';
+    var editBtn = '<button onclick="openEditCustomerModal(' + c.id + ')" style="background:none;border:none;cursor:pointer;padding:4px;"><span class="material-symbols-outlined" style="font-size:18px;color:var(--primary-container);">edit</span></button>';
+    var delBtn = '<button onclick="confirmDeleteCustomer(' + c.id + ')" style="background:none;border:none;cursor:pointer;padding:4px;"><span class="material-symbols-outlined" style="font-size:18px;color:var(--error);">delete</span></button>';
+    html += '<tr><td style="font-weight:700;">' + c.name + '</td><td>' + (c.contact || '-') + '<br/><span style="font-size:11px;color:var(--on-surface-variant);">' + (c.email || '') + '</span></td>' +
+      '<td style="font-weight:700;color:' + balColor + ';">' + balStr + '</td>' +
+      '<td>' + (c.lastTx || '-') + '</td><td>' + (c.lastTxDate || '-') + '</td>' +
+      '<td>' + UI.statusBadge(c.status || 'نشط') + '</td>' +
+      '<td><div class="flex gap-1" style="flex-direction:row;">' + editBtn + delBtn + '</div></td></tr>';
+  });
+  if (!html) html = '<tr><td colspan="7"><div class="empty-state">لا توجد بيانات</div></td></tr>';
+  document.getElementById('customers-tbody').innerHTML = html;
+  document.getElementById('customers-pagination').innerHTML = UI.pagination(custPage, total, custPerPage, 'goToCustPage');
+  updateCustomersStats();
+}
+
+function goToCustPage(p) { custPage = p; renderCustomersTable(); }
+
+function switchTab(tab) {
+  currentTab = tab;
+  custPage = 1;
+  document.querySelectorAll('#customer-tabs button').forEach(function(b) { b.classList.remove('active'); });
+  document.querySelector('#customer-tabs button[data-tab="' + tab + '"]').classList.add('active');
+  document.getElementById('table-title').textContent = tab === 'customers' ? 'قائمة العملاء' : 'قائمة الموردين';
+  renderCustomersTable();
+}
+
+function updateCustomersStats() {
+  var all = loadCustomers();
+  var customers = all.filter(function(c) { return c.type === 'customer'; });
+  var suppliers = all.filter(function(c) { return c.type === 'supplier'; });
+  var totalBalance = all.reduce(function(s, c) { return s + Number(c.balance || 0); }, 0);
+  var balStr = totalBalance.toLocaleString('ar-SA') + ' ر.س';
+  document.getElementById('customers-stats').innerHTML = UI.stats([
+    { label: 'إجمالي العملاء', value: customers.length, icon: 'groups', color: 'var(--primary)' },
+    { label: 'إجمالي الموردين', value: suppliers.length, icon: 'local_shipping', color: 'var(--container-gold)' },
+    { label: 'إجمالي الأرصدة', value: balStr, icon: 'account_balance_wallet', color: 'var(--tertiary)' },
+    { label: 'العملاء النشطون', value: customers.filter(function(c) { return c.status === 'نشط'; }).length, icon: 'check_circle', color: 'var(--container-gold)' },
+  ]);
+}
+
+function exportCustomers() {
+  var all = getFiltered();
+  var rows = [['الاسم', 'جهة الاتصال', 'البريد', 'الرصيد', 'آخر معاملة', 'التاريخ', 'الحالة']];
+  all.forEach(function(c) {
+    rows.push([c.name, c.contact || '', c.email || '', c.balance || 0, c.lastTx || '', c.lastTxDate || '', c.status || '']);
+  });
+  var csv = rows.map(function(r) { return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+  var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  var link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = (currentTab === 'customers' ? 'العملاء' : 'الموردين') + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
+  UI.toast('تم تصدير البيانات بنجاح');
+}
+
+function openAddCustomerModal() {
+  var isSupplier = currentTab === 'suppliers';
+  var body = UI.formField('الاسم', '<input type="text" id="modal-cust-name" class="w-full" required/>') +
+    UI.formField('جهة الاتصال', '<input type="text" id="modal-cust-contact" class="w-full"/>') +
+    UI.formField('البريد الإلكتروني', '<input type="email" id="modal-cust-email" class="w-full"/>') +
+    UI.formField('السجل التجاري', '<input type="text" id="modal-cust-cr" class="w-full"/>') +
+    UI.formField('الرصيد الافتتاحي', '<input type="number" id="modal-cust-balance" class="w-full" value="0"/>') +
+    UI.formField('الحالة', '<select id="modal-cust-status" class="w-full"><option value="نشط">نشط</option><option value="غير نشط">غير نشط</option></select>');
+  UI.modal(isSupplier ? 'إضافة مورد جديد' : 'إضافة عميل جديد', body, function() {
+    var name = document.getElementById('modal-cust-name').value.trim();
+    if (!name) { UI.toast('يرجى إدخال الاسم', 'error'); return; }
+    DB.collection('customers').add({
+      type: isSupplier ? 'supplier' : 'customer',
+      name: name,
+      contact: document.getElementById('modal-cust-contact').value.trim(),
+      email: document.getElementById('modal-cust-email').value.trim(),
+      cr: document.getElementById('modal-cust-cr').value.trim(),
+      balance: Number(document.getElementById('modal-cust-balance').value) || 0,
+      lastTx: '-',
+      lastTxDate: '-',
+      status: document.getElementById('modal-cust-status').value,
+    });
+    UI.toast(isSupplier ? 'تم إضافة المورد بنجاح' : 'تم إضافة العميل بنجاح');
+    renderCustomersTable();
+  }, 'إضافة', true);
+}
+
+function openEditCustomerModal(id) {
+  var c = DB.collection('customers').find(id);
+  if (!c) return;
+  var body = UI.formField('الاسم', '<input type="text" id="modal-cust-name" class="w-full" value="' + c.name + '" required/>') +
+    UI.formField('جهة الاتصال', '<input type="text" id="modal-cust-contact" class="w-full" value="' + (c.contact || '') + '"/>') +
+    UI.formField('البريد الإلكتروني', '<input type="email" id="modal-cust-email" class="w-full" value="' + (c.email || '') + '"/>') +
+    UI.formField('السجل التجاري', '<input type="text" id="modal-cust-cr" class="w-full" value="' + (c.cr || '') + '"/>') +
+    UI.formField('الرصيد', '<input type="number" id="modal-cust-balance" class="w-full" value="' + (c.balance || 0) + '"/>') +
+    UI.formField('الحالة', '<select id="modal-cust-status" class="w-full"><option value="نشط"' + (c.status === 'نشط' ? ' selected' : '') + '>نشط</option><option value="غير نشط"' + (c.status !== 'نشط' ? ' selected' : '') + '>غير نشط</option></select>');
+  UI.modal('تعديل البيانات', body, function() {
+    var name = document.getElementById('modal-cust-name').value.trim();
+    if (!name) { UI.toast('يرجى إدخال الاسم', 'error'); return; }
+    DB.collection('customers').update(id, {
+      name: name,
+      contact: document.getElementById('modal-cust-contact').value.trim(),
+      email: document.getElementById('modal-cust-email').value.trim(),
+      cr: document.getElementById('modal-cust-cr').value.trim(),
+      balance: Number(document.getElementById('modal-cust-balance').value) || 0,
+      status: document.getElementById('modal-cust-status').value,
+    });
+    UI.toast('تم تحديث البيانات بنجاح');
+    renderCustomersTable();
+  }, 'حفظ التغييرات', true);
+}
+
+function confirmDeleteCustomer(id) {
+  var c = DB.collection('customers').find(id);
+  UI.confirmDelete('هل أنت متأكد من حذف "' + c.name + '"؟', function() {
+    DB.collection('customers').delete(id);
+    UI.toast('تم الحذف بنجاح');
+    renderCustomersTable();
+  });
+}
+
+(function() {
+  var user = Auth.getCurrentUser();
+  if (user) {
+    document.getElementById('user-name-display').textContent = user.name;
+    document.getElementById('user-role-display').textContent = user.role;
+  }
+  renderCustomersTable();
+})();
+</script>
+</body>
+</html>
